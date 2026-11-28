@@ -209,7 +209,7 @@ A 24px SVG glyph followed by the status word, in the status color: filled green 
 Italic text on a highlighter wash, with a 13px Muted source line under it ("Quoted word for word from the posting"). Only the posting's words get the highlighter. The student's own lines in an Exhibit 1 row (the Education line the Degree row used) are Muted italics with no wash and a source line naming what was found ("From your resume: J.D."), 10px below the quote above.
 
 ### Traced bullet
-Exhibit 2 opens with the eligibility recap: one line on a Ground wash with a 3px Rule left border, the eligibility action title with its 20px status mark, and a teal "See the eligibility check" link to Exhibit 1 (the page scrolls to Exhibit 2 when tailoring ends, so a dealbreaker stays in sight).
+Exhibit 2 opens with the eligibility recap: one line on a Ground wash with 4px corners (no side border), the eligibility action title with its 20px status mark, and a teal "See the eligibility check" link to Exhibit 1 (the page scrolls to Exhibit 2 when tailoring ends, so a dealbreaker stays in sight).
 
 A row in Exhibit 2: status mark and word in a 130px column, then the bullet text, an amber flag reason (Unverified only), italic source lines ("From your resume: …"), and Remove / Put back / Edit link buttons. Unverified rows get a warm wash fading right; removed bullets are struck through in Muted and stay visible.
 
