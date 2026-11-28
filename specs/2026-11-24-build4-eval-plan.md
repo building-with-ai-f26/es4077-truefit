@@ -74,3 +74,7 @@ Notes:
 - The full after run was done three times ($0.25, $0.25, $0.26), because each later fix changed the outputs and every re-run covers all 10 cases. In the second run, case 8's start date came back "partly in window" instead of "flexible to discuss" (a script fail, 39/40); the start-date code hadn't changed, and the final run passed. The model isn't fully consistent on vague start dates.
 - Judgment calls the student accepted: case 1 "technical discovery" became "customer discovery" (both mean working with customers to write requirements); case 5's cloud-integration bullet came last again, and either order works.
 - Build 4 model spend: about $1.15 ($0.33 before, $0.05 diagnosing case 5, $0.76 for three after runs).
+
+## Re-run after the outside check (Nov 28)
+
+A second outside tester (finished school, holds a J.D.) asked for one button instead of two, for the degree check to see his J.D., and for Education below Experience once school is done. Fixed in PRs #77–79. #79 changed the start-date prompt (it now also quotes a preferred degree) and sends the resume to the check, so all 10 cases were re-run with `--label after-outside-check` ($0.26): **40/40**, scores in `tests/eval/results/build4/after-outside-check/`. The tailoring prompt didn't change; 24 of 30 bullets are word for word the same as the `after` run. The student accepted two differences: a case 1 bullet that doesn't lead with its result, and a new fair "Strategy experience" gap in case 8.
