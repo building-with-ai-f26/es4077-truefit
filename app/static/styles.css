@@ -256,6 +256,8 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
 
 /* Italic means verbatim: posting quotes and resume source lines only */
 .quote { margin: 0; font-style: italic; }
+.exhibit-table .quote + .quote { margin-top: 10px; }
+.exhibit-table .resume-line { color: var(--muted); }
 .quote mark {
   padding: 0 2px;
   color: inherit;

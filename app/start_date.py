@@ -15,6 +15,7 @@ from app import eligibility, llm
 from app.availability import Availability, parse_availability
 from app.errors import ApiError
 from app.quotes import quote_in
+from app.resume_lines import split_lines
 
 VERDICT_LABELS = {
     "in_window": "In window",
@@ -238,7 +239,7 @@ Shape:
  "audience": {"level": "undergraduate"|"graduate"|"not_stated", "quote": "..."},
  "mentions": [{"quote": "...", "kind": "...", "start": "...", "end": "...", "season": "...", "year": 2027, "role_hint": "..."}],
  "requirements": {
-   "degree": {"level": "bachelors"|"masters_or_mba"|"phd"|"other"|"not_stated", "quote": "..."},
+   "degree": {"level": "bachelors"|"masters_or_mba"|"phd"|"other"|"not_stated", "quote": "...", "preferred_quote": "..."},
    "work_authorization": {"stance": "no_sponsorship"|"sponsors"|"must_be_authorized"|"citizenship_required"|"not_stated", "quote": "..."},
    "years_experience": {"min_years": 3, "level": "required"|"preferred"|"not_stated", "quote": "..."}}}
 
@@ -264,13 +265,14 @@ Rules:
   Use "graduate" if it names an MBA, master's, or other graduate degree (even as "preferred"). A bachelor's listed as the minimum for an experienced role (e.g., "Bachelor's degree required, 4+ years of experience") is "not_stated", not "undergraduate".
   "quote" is copied character for character, as for mentions: the line naming the bachelor's degree or the undergraduate/new-grad audience. Null for "not_stated".
 - requirements: only what the posting itself states. Never infer a requirement from the job title, industry, or seniority. Each "quote" is copied character for character from the posting, the shortest phrase that states it; null when "not_stated".
-  - degree: the minimum degree the posting requires. "Bachelor's required, MBA preferred" is "bachelors". An MBA or master's that is required, or the only degree named (even as preferred), is "masters_or_mba". "phd" only if a PhD is required. "other" for a specific professional degree such as a JD or MD. A class year or graduation window alone is "not_stated".
+  - degree: the minimum degree the posting requires. "Bachelor's required, MBA preferred" is "bachelors". An MBA or master's that is required, or the only degree named (even as preferred), is "masters_or_mba". "phd" only if a PhD is required. "other" for a specific professional degree such as a JD or MD. A class year or graduation window alone is "not_stated". "preferred_quote" is a higher or professional degree the posting prefers but doesn't require, when "level" names a lower one ("Bachelor's degree required; JD preferred" is level "bachelors", quote "Bachelor's degree required", preferred_quote "JD preferred"); null otherwise.
   - work_authorization: "no_sponsorship" if the employer will not sponsor or candidates must be authorized without sponsorship now or in the future. "sponsors" if it says visa sponsorship is available. "must_be_authorized" if it requires authorization to work but doesn't mention sponsorship. "citizenship_required" if it requires citizenship or a clearance that needs citizenship. Equal-opportunity statements are "not_stated".
   - years_experience: the minimum years of work experience. "3-5 years" is 3. "required" if stated as a requirement or listed under requirements or qualifications without a label; "preferred" if marked preferred, a plus, or nice to have. min_years is a whole number written in the quote; null when "not_stated". If several are listed, use the general one for the role, not one for a single skill or tool.
 - is_job_posting is false if the text is not a job or internship posting. is_english is false if the posting is not in English."""
 
 
-async def check_start_date(posting: str, availability_text: str | None) -> StartDateResult:
+async def check_start_date(posting: str, availability_text: str | None, master_resume: str | None = None) -> StartDateResult:
+    """master_resume, when sent, lets the degree row read the student's own Education lines (never sent to the model)."""
     today = today_ny()
     availability = parse_availability(availability_text, today)  # fail fast, before paying for a model call
 
@@ -292,7 +294,8 @@ async def check_start_date(posting: str, availability_text: str | None) -> Start
 
     result = compute_verdict(mentions, availability, today)
     result.undergrad_quote = _undergrad_quote(reply.get("audience"), posting)
-    result.requirements = eligibility.check_requirements(reply, posting)
+    resume_lines = split_lines(master_resume) if master_resume and master_resume.strip() else None
+    result.requirements = eligibility.check_requirements(reply, posting, resume_lines)
     return result
 
 

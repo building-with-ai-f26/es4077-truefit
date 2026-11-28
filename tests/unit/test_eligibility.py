@@ -105,3 +105,81 @@ def test_missing_requirements_block_is_all_not_stated():
 def test_model_verdicts_are_ignored():
     reply = {"requirements": {"degree": {"level": "masters_or_mba", "quote": "MBA required.", "verdict": "doesnt_meet"}}}
     assert check_requirements(reply, POSTING)[0].verdict == "meets"
+
+
+# ---- Degree read from the student's own resume (outside tester, Nov 28) -----
+
+from app.eligibility import degree_kinds  # noqa: E402
+from app.resume_lines import split_lines  # noqa: E402
+
+JD_RESUME = split_lines("""Sam Rivera
+EDUCATION
+HARVARD LAW SCHOOL Cambridge, MA J.D. Aug. 2016 - May 2019
+RIVER COLLEGE Boston, MA B.A. in Economics 2012 - 2016
+EXPERIENCE
+CONTOSO New York, NY Associate June 2019 - Present
+- Negotiated 12 vendor contracts worth $4M""")
+MBA_RESUME = split_lines("""Jordan Lee
+EDUCATION
+NYU Stern School of Business, MBA Candidate Aug 2025 - May 2027
+EXPERIENCE
+Acme Corp, Associate 2019 - 2025
+- Built a pricing model""")
+
+
+def test_jd_named_in_posting_meets_with_the_resume_line():
+    posting = "Policy Associate. JD preferred. Strong writing."
+    r = degree_requirement({"level": "other", "quote": "JD preferred"}, None, posting, JD_RESUME).to_dict()
+    assert (r["verdict"], r["quote"]) == ("meets", "JD preferred")
+    assert r["evidence"] == [{"quote": "HARVARD LAW SCHOOL Cambridge, MA J.D. Aug. 2016 - May 2019",
+                              "source": "From your resume: J.D.", "from": "resume"}]
+
+
+def test_jd_preferred_without_one_is_unclear_not_a_dealbreaker():
+    posting = "Policy Associate. JD preferred. Strong writing."
+    r = degree_requirement({"level": "other", "quote": "JD preferred"}, None, posting, MBA_RESUME)
+    assert r.verdict == "unclear" and "preferred, not required" in r.note
+
+
+def test_jd_required_without_one_doesnt_meet():
+    posting = "Staff Attorney. JD required. Bar admission."
+    r = degree_requirement({"level": "other", "quote": "JD required"}, None, posting, MBA_RESUME)
+    assert r.verdict == "doesnt_meet" and "J.D." in r.note
+
+
+def test_preferred_degree_on_top_of_a_bachelors_shows_the_resume_line():
+    posting = "Associate. Bachelor's degree required; JD preferred."
+    raw = {"level": "bachelors", "quote": "Bachelor's degree required", "preferred_quote": "JD preferred"}
+    r = degree_requirement(raw, None, posting, JD_RESUME)
+    assert r.verdict == "meets"
+    assert [e["source"] for e in r.evidence] == ["Preferred, from the posting", "From your resume: J.D."]
+
+
+def test_preferred_quote_not_in_posting_is_dropped():
+    posting = "Associate. Bachelor's degree required."
+    raw = {"level": "bachelors", "quote": "Bachelor's degree required", "preferred_quote": "JD preferred"}
+    r = degree_requirement(raw, None, posting, MBA_RESUME)
+    assert [e["source"] for e in r.evidence] == ["From your resume: MBA"]
+
+
+def test_mba_required_meets_from_an_mba_candidate_line():
+    r = degree_requirement({"level": "masters_or_mba", "quote": "MBA required."}, None, POSTING, MBA_RESUME)
+    assert r.verdict == "meets" and r.evidence[0]["quote"].startswith("NYU Stern")
+
+
+def test_mba_required_with_only_a_jd_is_unclear():
+    r = degree_requirement({"level": "masters_or_mba", "quote": "MBA required."}, None, POSTING, JD_RESUME)
+    assert r.verdict == "unclear" and "J.D." in r.note
+
+
+def test_no_degree_on_resume_is_unclear():
+    lines = split_lines("Pat Lee\nEXPERIENCE\nAcme Corp, Associate 2019 - 2025\n- Built a pricing model")
+    posting = "Analyst. Bachelor's degree required, 4+ years of experience."
+    r = degree_requirement({"level": "bachelors", "quote": "Bachelor's degree required"}, None, posting, lines)
+    assert r.verdict == "unclear"
+
+
+def test_state_abbreviations_are_not_degrees():
+    assert degree_kinds("Cambridge, MA") == [] and degree_kinds("Baltimore, MD") == []
+    assert degree_kinds("Master of Business Administration") == ["mba"]
+    assert degree_kinds("Master’s in Finance") == ["masters"]

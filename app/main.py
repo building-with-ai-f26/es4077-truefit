@@ -202,12 +202,14 @@ async def index():
 class StartDateRequest(BaseModel):
     posting: str
     availability_text: str | None = None
+    master_resume: str | None = None  # read by Python for the degree row; never sent to the model
 
 
 @app.post("/api/start-date")
 async def post_start_date(body: StartDateRequest):
     check_length(body.posting, "posting", 100, 20_000)
-    result = await start_date.check_start_date(body.posting, body.availability_text)
+    check_length(body.master_resume or "", "master_resume", 0, 20_000)
+    result = await start_date.check_start_date(body.posting, body.availability_text, body.master_resume)
     return result.to_dict()
 
 

@@ -165,3 +165,17 @@ def test_requirements_rows(client, fake_llm):
         ("degree", "meets", "Meets"),
         ("work_authorization", "not_stated", "Not stated"),
         ("years_experience", "info", "3+ years required")]
+
+
+def test_degree_row_reads_the_resume_but_the_resume_never_reaches_the_model(client, fake_llm):
+    posting = POSTING + " JD preferred."
+    resume = ("Sam Rivera\nEDUCATION\nHARVARD LAW SCHOOL Cambridge, MA J.D. Aug. 2016 - May 2019\n"
+              "EXPERIENCE\nCONTOSO New York, NY Associate June 2019 - Present\n- Negotiated 12 vendor contracts worth $4M")
+    fake_llm.queue(reply([{"quote": "Start date: July 13, 2027.", "kind": "exact_date", "start": "2027-07-13"}],
+                         requirements={"degree": {"level": "other", "quote": "JD preferred"}}))
+    body = client.post("/api/start-date", json={"posting": posting, "master_resume": resume}).json()
+    degree = next(r for r in body["requirements"] if r["requirement"] == "degree")
+    assert degree["verdict"] == "meets"
+    assert degree["evidence"] == [{"quote": "HARVARD LAW SCHOOL Cambridge, MA J.D. Aug. 2016 - May 2019",
+                                   "source": "From your resume: J.D.", "from": "resume"}]
+    assert "HARVARD LAW SCHOOL" not in fake_llm.calls[0]["user"]

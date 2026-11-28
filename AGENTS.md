@@ -25,7 +25,7 @@
 - `app/main.py` — FastAPI app: serves the page, the `/api/start-date` (start date + eligibility), `/api/tailor`, `/api/verify-bullet`, `/api/read-docx`, and `/api/posting-link` routes, error handlers, and the PostHog server client.
 - `app/start_date.py` — Start-date check. The model only finds and quotes start-date text; Python checks the quote and decides the verdict.
 - `app/llm.py` — The one place TrueFit calls the model (OpenRouter). Prompts and responses are never logged.
-- `app/eligibility.py` — Degree, sponsorship (internal key `work_authorization`), and years of experience, quoted in the start-date call. Python confirms each quote; degree gets a verdict, the other two are information only.
+- `app/eligibility.py` — Degree, sponsorship (internal key `work_authorization`), and years of experience, quoted in the start-date call. Python confirms each quote; degree gets a verdict from the degrees on the student's own Education lines (read by Python, never sent to the model), the other two are information only.
 - `app/gaps.py` — Gap list: the model lists and quotes the posting's requirements and the lines that back them; Python checks quotes and line IDs, groups Required/Preferred, and writes each gap's note. Runs alongside tailoring.
 - `app/quotes.py` — Confirms each quote really appears in the posting.
 - `app/availability.py` — Parses the student's "available starting" text (month, ASAP, Flexible).
