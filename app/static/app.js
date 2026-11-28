@@ -92,12 +92,12 @@ const postingInput = document.getElementById("posting");
 const startDateResult = document.getElementById("start-date-result");
 
 // One button checks eligibility, then tailors (outside tester, Nov 28: it wasn't clear that Check eligibility
-// had to come first). The check is reused when the posting and availability haven't changed, so tailoring
-// again after editing the resume doesn't spend a second check. Spaces and line breaks don't count as a change.
+// had to come first). The check is reused when the posting, availability, and resume (its degree lines decide
+// the Degree row) haven't changed. Spaces and line breaks don't count as a change.
 let lastStartDate = null;
 let checkedKey = null; // the posting + availability that result belongs to
 const squash = (text) => text.replace(/\s+/g, " ").trim();
-const checkKey = () => `${squash(postingInput.value)}\n${squash(availabilityInput.value)}`;
+const checkKey = () => [postingInput.value, availabilityInput.value, masterResumeInput.value].map(squash).join("\n");
 
 const SAMPLE_POSTING = `Associate, Corporate Strategy — Summer 2027 Start
 Acme Consumer Brands · New York, NY
@@ -172,6 +172,7 @@ async function checkEligibility() {
     const result = await api("/api/start-date", {
       posting: postingInput.value,
       availability_text: availabilityInput.value,
+      master_resume: masterResumeInput.value,
     });
     lastStartDate = result;
     checkedKey = key;
@@ -241,10 +242,15 @@ function renderStartDate(result) {
     const evidence = req.quote
       ? quoted(req.quote, req.note || "Quoted word for word from the posting")
       : el("p", { class: "plain" }, "The posting doesn't state this.");
+    // More quoted lines: a degree the posting prefers, and the student's own Education line.
+    // Posting words get the highlighter; the student's own lines are plain italics, as in Exhibit 2.
+    const more = (req.evidence || []).map((line) => line.from === "resume"
+      ? el("p", { class: "quote resume-line" }, `“${line.quote}”`, el("span", { class: "source" }, line.source))
+      : quoted(line.quote, line.source));
     rows.append(el("tr", {},
       el("td", { class: "req" }, req.name),
       statusCell("td", REQUIREMENT_TONE[req.verdict] || "none", req.verdict_label),
-      el("td", {}, evidence)));
+      el("td", {}, evidence, ...more)));
   }
 
   const table = el("table", { class: "exhibit-table fresh" },
@@ -256,7 +262,7 @@ function renderStartDate(result) {
 
   startDateResult.replaceChildren(
     el("h3", { id: "exhibit-1-title", class: "action-title" }, eligibilityTitle(eligibilityTally(result))),
-    el("p", { class: "exhibit-sub" }, `Checked against your availability (${result.availability.label}) and an MBA. ${sponsorshipShown ? "Sponsorship and experience are" : "Experience is"} shown for your information.`),
+    el("p", { class: "exhibit-sub" }, `Checked against your availability (${result.availability.label}) and the degrees on your resume. ${sponsorshipShown ? "Sponsorship and experience are" : "Experience is"} shown for your information.`),
     table);
   if (!noDate) startDateResult.append(el("p", { class: "exhibit-foot" }, `Start date: ${display.text}${result.note ? ` ${result.note.replace(/\.?$/, ".")}` : ""}`));
 }

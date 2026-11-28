@@ -31,7 +31,8 @@ _INLINE_BULLET = re.compile(r"\s*([●▪◦]|(?<=\S)•|•(?=\S))\s*")
 _INLINE_HEADING = re.compile(
     r"(?<![A-Za-z&])(" + "|".join(sorted((re.escape(h.upper()) for h in COMMON_HEADINGS), key=len, reverse=True))
     + r")(?![A-Za-z&])")
-_GLUE = re.compile(r"(?<=[a-z0-9).,;%])(?=[A-Z])")
+# Never inside an initialism like J.D., B.A., M.B.A., U.S., or Ph.D. (outside tester's J.D., Nov 28).
+_GLUE = re.compile(r"(?<=[a-z0-9).,;%])(?<!(?<![A-Za-z])[A-Z]\.)(?<!Ph\.)(?=[A-Z])")
 _CAPS_START = re.compile(r"^[A-Z][A-Z&.'-]{2,}\b")
 
 

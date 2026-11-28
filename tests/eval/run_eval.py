@@ -248,7 +248,7 @@ async def run_build4(only: list[str] | None = None, label: str = "before") -> bo
         record = {"case": name, "kind": case.get("kind"), "label": label, "rubric_notes": case.get("rubric_notes", ""),
                   "notes": [], "scores": dict.fromkeys(RULES)}
         try:
-            sd = (await check_start_date(case["posting"], case.get("availability_text"))).to_dict()
+            sd = (await check_start_date(case["posting"], case.get("availability_text"), case.get("master_resume"))).to_dict()
             got_verdict = sd["verdict"]
         except ApiError as exc:
             sd, got_verdict = None, exc.code  # a refusal the student sees, e.g. not_a_posting

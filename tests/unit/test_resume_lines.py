@@ -136,3 +136,10 @@ def test_capitalized_line_after_a_bullet_is_not_joined():
     resume = "EXPERIENCE\nAnalyst, Contoso | 2019 – 2025\n- Built models\nManager, Fabrikam | 2025 – Present\n- Led reviews"
     texts = [line.text for line in split_lines(resume)]
     assert "Manager, Fabrikam | 2025 – Present" in texts and "- Built models" in texts
+
+
+def test_degree_initials_are_not_split_as_glued_headers():
+    # "J.D." looked like a bullet ending "J." glued to a header starting "D. Aug. 2016 ..." (Nov 28).
+    for degree in ("J.D.", "B.A.", "M.B.A.", "Ph.D.", "B.S."):
+        lines = split_lines(f"Sam Rivera\nEDUCATION\nHARVARD LAW SCHOOL Cambridge, MA {degree} Aug. 2016 - May 2019")
+        assert [line.text for line in lines][-1] == f"HARVARD LAW SCHOOL Cambridge, MA {degree} Aug. 2016 - May 2019"

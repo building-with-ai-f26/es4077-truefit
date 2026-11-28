@@ -57,7 +57,7 @@ Success means classmates use TrueFit instead of that mix, and say it is faster a
 **Eligibility**
 
 - Runs in the same model call as the start-date check. Python confirms every quote appears word for word in the posting.
-- Degree gets a verdict (Meets, Doesn't meet, Unclear, Not stated) for a student finishing an MBA; a posting aimed at undergraduates is Unclear, with the quoted line.
+- Degree gets a verdict (Meets, Doesn't meet, Unclear, Not stated) from the degrees on the student's own Education lines (J.D., MBA, master's, bachelor's, PhD, M.D.), quoting the resume line it used; a degree the posting prefers is shown but never changes the verdict. A posting aimed at undergraduates is Unclear, with the quoted line.
 - Sponsorship and years of experience are information only: the row names what the posting says ("No sponsorship", "4+ years required") with the quote. The Sponsorship row appears only when the posting mentions sponsorship or work authorization. TrueFit never asks students about visas or their work history.
 - One verdict per requirement, no overall pass/fail. The action title counts only start date and degree.
 

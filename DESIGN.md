@@ -206,7 +206,7 @@ Exhibit number in teal caps, then the action title, then a Muted sub-line ("Chec
 A 24px SVG glyph followed by the status word, in the status color: filled green check (Meets / In window / Traced), amber outlined question mark (vague, partial, flexible, Unverified, Check), filled red cross (Outside window), grey outlined dash (Not stated, not checked yet), navy outlined "i" (information only, with a label naming what the posting says, e.g. "No sponsorship" or "4+ years required"). 20px inside resume bullets.
 
 ### Quoted proof
-Italic text on a highlighter wash, with a 13px Muted source line under it ("Quoted word for word from the posting").
+Italic text on a highlighter wash, with a 13px Muted source line under it ("Quoted word for word from the posting"). Only the posting's words get the highlighter. The student's own lines in an Exhibit 1 row (the Education line the Degree row used) are Muted italics with no wash and a source line naming what was found ("From your resume: J.D."), 10px below the quote above.
 
 ### Traced bullet
 Exhibit 2 opens with the eligibility recap: one line on a Ground wash with a 3px Rule left border, the eligibility action title with its 20px status mark, and a teal "See the eligibility check" link to Exhibit 1 (the page scrolls to Exhibit 2 when tailoring ends, so a dealbreaker stays in sight).
