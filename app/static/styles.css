@@ -185,7 +185,6 @@ textarea { resize: vertical; field-sizing: content; min-height: 9em; max-height:
 }
 .primary:hover { background: var(--teal-dark); }
 .primary:disabled { opacity: 0.75; cursor: wait; }
-#tailor:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .link-button {
   margin: 0;
@@ -248,6 +247,12 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
 .status.bad { color: var(--bad); }
 .status.none { color: var(--none); }
 .status.info { color: var(--navy); }
+
+/* One line at the top of the tailored resume repeating the eligibility result, linked to Exhibit 1 */
+.eligibility-recap { margin: 0 0 14px; padding: 10px 12px; border-left: 3px solid var(--rule); background: var(--ground); font-size: 15px; }
+.eligibility-recap .status { font-weight: 600; }
+.eligibility-recap .mark { width: 20px; height: 20px; margin-right: 8px; vertical-align: -5px; }
+.eligibility-recap a { color: var(--teal); font-weight: 600; white-space: nowrap; }
 
 /* Italic means verbatim: posting quotes and resume source lines only */
 .quote { margin: 0; font-style: italic; }
