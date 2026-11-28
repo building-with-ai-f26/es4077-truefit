@@ -6,6 +6,8 @@ The gap list (gaps) runs alongside.
 """
 
 import asyncio
+import re
+from datetime import date
 
 from app import llm
 from app.errors import ModelUnavailable
@@ -174,6 +176,7 @@ def _regroup_by_master_section(sections: list[dict], lines: list) -> list[dict]:
     """Each entry goes in the section its header sits under in the master resume, not wherever the model put it.
 
     Order: Education, Experience, then other sections in master-resume order; entries keep the model's order.
+    Students who have finished school get Experience first, then Education (outside tester, Nov 28).
     """
     by_id = {line.id: line for line in lines}
     master_order = []
@@ -202,15 +205,47 @@ def _regroup_by_master_section(sections: list[dict], lines: list) -> list[dict]:
             else:
                 entries.append(entry)
 
+    education_first = currently_enrolled(lines)
+
     def rank(name):
         key = name.lower()
         if key == "education":
-            return (0, 0)
+            return (0 if education_first else 1, 0)
         if key in ("experience", "work experience", "professional experience", "employment"):
-            return (1, 0)
+            return (1 if education_first else 0, 0)
         return (2, master_order.index(name) if name in master_order else len(master_order))
 
     return [{"heading": name, "entries": grouped[name]} for name in sorted(grouped, key=rank)]
+
+
+MONTHS = {m: n for n, names in enumerate(
+    [("jan", "january"), ("feb", "february"), ("mar", "march"), ("apr", "april"), ("may",), ("jun", "june"),
+     ("jul", "july"), ("aug", "august"), ("sep", "sept", "september"), ("oct", "october"), ("nov", "november"),
+     ("dec", "december")], start=1) for m in names}
+STILL_IN_SCHOOL = re.compile(r"\b(expected|anticipated|candidate|present|current|currently|ongoing|in progress)\b", re.IGNORECASE)
+LAST_DATE = re.compile(r"(?:\b([A-Za-z]{3,9})\.?\s+)?\b((?:19|20)\d\d)\b")
+
+
+def currently_enrolled(lines: list, today: date | None = None) -> bool:
+    """True if any Education header line in the master resume reads as still in school: "Expected", "Present",
+    "Candidate", or a finish date that hasn't passed (a year with no month counts if it's this year).
+    With no dated Education line, TrueFit can't tell, so it keeps the usual order (Education first)."""
+    today = today or date.today()
+    dated = False
+    for line in lines:
+        if line.source != "resume" or line.kind != "header" or (line.section or "").lower() != "education":
+            continue
+        if STILL_IN_SCHOOL.search(line.text):
+            return True
+        dates = LAST_DATE.findall(line.text)
+        if not dates:
+            continue
+        dated = True
+        month_word, year = dates[-1]
+        year, month = int(year), MONTHS.get(month_word.lower().rstrip("."))
+        if year > today.year or (year == today.year and (month is None or month >= today.month)):
+            return True
+    return not dated
 
 
 FIELD_NAMES = ("organization", "location", "title", "dates")

@@ -93,7 +93,7 @@ The posting interval `P` is `[start, end]`. Availability `A` is open-ended: `[A.
 
 | Field | Type | Notes |
 |---|---|---|
-| `sections` | Section[] | Ordered: Education, Experience, then others in master-resume order |
+| `sections` | Section[] | Ordered: Education, Experience, then others in master-resume order; Experience before Education when no Education line reads as current (`currently_enrolled` in `app/tailor.py`) |
 | `plain_text` | string | Copy-ready text built from included bullets only (research.md §R10) |
 
 **Section**: `heading` (string), `entries` (Entry[])
