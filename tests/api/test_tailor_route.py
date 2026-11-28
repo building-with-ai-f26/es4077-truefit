@@ -225,3 +225,21 @@ def test_ordinary_posting_words_go_to_the_meaning_check_and_can_flag(client, fak
     assert sent["words_to_verify"] == ["forecasting"]
     bullet = body["resume"]["sections"][1]["entries"][0]["bullets"][0]
     assert (bullet["status"], bullet["included"], bullet["flag_reason"]) == ("flagged", False, "Forecasting")
+
+
+def test_finished_school_puts_experience_before_education(client, fake_llm):
+    master = """Pat Lee | pat@example.com
+EDUCATION
+HARVARD LAW SCHOOL Cambridge, MA J.D. Aug. 2016 - May 2019
+EXPERIENCE
+CONTOSO New York, NY Associate June 2019 - Present
+● Drove 20% subscriber growth through 30 paid campaigns"""
+    fake_llm.queue(
+        {"sections": [
+            {"heading": "Education", "entries": [{"header_line_ids": ["L4"], "bullets": []}]},
+            {"heading": "Experience", "entries": [
+                {"header_line_ids": ["L6"], "bullets": [{"text": "Drove 20% subscriber growth through 30 paid campaigns", "source_line_ids": ["L7"]}]}]},
+        ]},
+        supported("B1"))
+    body = client.post("/api/tailor", json={"posting": POSTING, "master_resume": master}).json()
+    assert [s["heading"] for s in body["resume"]["sections"]] == ["Experience", "Education"]
