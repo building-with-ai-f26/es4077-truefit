@@ -89,26 +89,15 @@ async function api(path, body) {
 
 const availabilityInput = document.getElementById("availability");
 const postingInput = document.getElementById("posting");
-const checkButton = document.getElementById("check-start-date");
 const startDateResult = document.getElementById("start-date-result");
 
-let lastStartDate = null; // the tailoring step waits for this (FR-008)
-let checkedPosting = null; // the posting text that result belongs to
-
-// Tailoring uses the posting in the box, so it must be the posting that was checked. If the student
-// changes it after a check (e.g. pastes a different posting), Tailor locks until they check again.
-// Spaces and line breaks don't count as a change: deleting an added word often leaves its space behind.
-const sameText = (a, b) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
-function postingIsChecked() {
-  return lastStartDate !== null && checkedPosting !== null && sameText(postingInput.value, checkedPosting);
-}
-function syncTailorLock() {
-  if (lastStartDate === null || tailorButton.classList.contains("busy")) return;
-  const ok = postingIsChecked();
-  tailorButton.disabled = !ok;
-  tailorHint.textContent = ok ? "" : "The posting changed. Check eligibility again before tailoring.";
-  tailorHint.hidden = ok;
-}
+// One button checks eligibility, then tailors (outside tester, Nov 28: it wasn't clear that Check eligibility
+// had to come first). The check is reused when the posting and availability haven't changed, so tailoring
+// again after editing the resume doesn't spend a second check. Spaces and line breaks don't count as a change.
+let lastStartDate = null;
+let checkedKey = null; // the posting + availability that result belongs to
+const squash = (text) => text.replace(/\s+/g, " ").trim();
+const checkKey = () => `${squash(postingInput.value)}\n${squash(availabilityInput.value)}`;
 
 const SAMPLE_POSTING = `Associate, Corporate Strategy — Summer 2027 Start
 Acme Consumer Brands · New York, NY
@@ -170,31 +159,24 @@ function setStep(id) {
   }
 }
 
-function setChecking(checking) {
-  checkButton.disabled = checking;
-  checkButton.replaceChildren();
-  if (checking) checkButton.append(el("span", { class: "spinner", "aria-hidden": "true" }), "Checking…");
-  else checkButton.append("Check eligibility");
-}
-
-async function checkStartDate() {
-  setChecking(true); // before reading a link too, so a double-click can't start two checks
+// Eligibility first, so tailoring always uses a posting that was checked (FR-008). Returns false when the
+// check couldn't run or says this isn't a job posting; its message is already showing.
+async function checkEligibility() {
+  if (linksIn(postingInput.value)) {
+    await readPostingLink(); // a link still in the box is read first; the check uses the posting text
+    if (linksIn(postingInput.value)) return false; // the link couldn't be read; its message is showing
+  }
+  if (lastStartDate && checkedKey === checkKey()) return true;
   try {
-    if (linksIn(postingInput.value)) {
-      await readPostingLink(); // a link still in the box is read first; the check uses the posting text
-      if (linksIn(postingInput.value)) return; // the link couldn't be read; its message is showing
-    }
+    const key = checkKey();
     const result = await api("/api/start-date", {
       posting: postingInput.value,
       availability_text: availabilityInput.value,
     });
     lastStartDate = result;
-    checkedPosting = postingInput.value;
+    checkedKey = key;
     saveProfile({ availabilityText: availabilityInput.value.trim() });
     renderStartDate(result);
-    tailorButton.disabled = false; // tailoring waits for a start-date result (FR-008)
-    tailorHint.hidden = true;
-    setStep("step-resume");
     const tally = eligibilityTally(result);
     track("start_date_checked", {
       verdict: result.verdict,
@@ -203,11 +185,11 @@ async function checkStartDate() {
       requirements_not_met: tally.notMet,
       requirements_unclear: tally.check,
     });
+    return true;
   } catch (err) {
     // The error is already shown; the saved availability stays as it was.
     track("start_date_check_failed", { error_code: err.code || "network_error" });
-  } finally {
-    setChecking(false);
+    return false;
   }
 }
 
@@ -285,11 +267,11 @@ const postingLinkStatus = document.getElementById("posting-link-status");
 const postingLinkName = postingLinkStatus.querySelector(".file-name");
 const postingLinkEdit = document.getElementById("posting-link-edit");
 const postingLinkError = document.getElementById("posting-link-error");
-// Read on paste, or when Check eligibility is clicked. Not on leaving the box: the status row appearing then
-// moves the Check button out from under a click that's in progress.
+// Read on paste, or when Check & tailor is clicked. Not on leaving the box: the status row appearing then
+// moves things on the page out from under a click that's in progress.
 let lastLinkTried = null; // so the same link isn't read twice
-let linkReading = null; // the reading in progress, so Check eligibility can wait for it
-let linkFailure = null; // why the last link couldn't be read, shown again if Check is clicked
+let linkReading = null; // the reading in progress, so Check & tailor can wait for it
+let linkFailure = null; // why the last link couldn't be read, shown again if Check & tailor is clicked
 let linkToken = 0; // a reading that finishes after Remove or the sample posting is ignored
 
 // The links in the box when it holds nothing but links, else null (a posting's text can mention links).
@@ -353,7 +335,6 @@ async function fetchPostingLink(url) {
       throw Object.assign(new Error(data?.error?.message || "Couldn't read this link. Paste the posting text."), { code: data?.error?.code });
     }
     postingInput.value = data.text;
-    syncTailorLock();
     postingInput.classList.add("locked"); // locked like a resume read from Word; Edit text unlocks it
     postingLinkName.textContent = `✓ Read from ${data.host} · ${data.lines} ${data.lines === 1 ? "line" : "lines"}`;
     postingLinkName.dataset.host = data.host;
@@ -368,7 +349,6 @@ async function fetchPostingLink(url) {
   }
 }
 
-postingInput.addEventListener("input", syncTailorLock);
 postingInput.addEventListener("paste", () => {
   lastLinkTried = null; // pasting the same link again tries again
   setTimeout(readPostingLink); // the pasted text is in the box after this event
@@ -383,15 +363,12 @@ postingLinkEdit.addEventListener("click", () => {
 document.getElementById("posting-link-remove").addEventListener("click", () => {
   resetPostingLink();
   postingInput.value = "";
-  syncTailorLock();
   postingInput.focus();
 });
 
-checkButton.addEventListener("click", checkStartDate);
 document.getElementById("sample-posting").addEventListener("click", () => {
   resetPostingLink();
   postingInput.value = SAMPLE_POSTING;
-  syncTailorLock();
   track("sample_posting_used");
   postingInput.focus();
 });
@@ -403,7 +380,6 @@ const masterResumeInput = document.getElementById("master-resume");
 const notesInput = document.getElementById("background-notes");
 const savedAtLabel = document.getElementById("saved-at");
 const tailorButton = document.getElementById("tailor");
-const tailorHint = document.getElementById("tailor-hint");
 
 function showSavedAt(savedAt) {
   savedAtLabel.textContent = savedAt ? `Saved on this device on ${new Date(savedAt).toLocaleDateString()}` : "";
@@ -612,12 +588,37 @@ const copyStatus = document.getElementById("copy-status");
 
 let tailorState = null; // { request, linesById, sections }
 
-function setTailoring(busy) {
-  tailorButton.classList.toggle("busy", busy);
-  tailorButton.disabled = busy || !postingIsChecked();
+const TAILOR_LABEL = "Check eligibility & tailor";
+
+// label is the step in progress ("Checking eligibility…", "Tailoring…"), or null when done.
+function setBusy(label) {
+  tailorButton.classList.toggle("busy", Boolean(label));
+  tailorButton.disabled = Boolean(label);
   tailorButton.replaceChildren();
-  if (busy) tailorButton.append(el("span", { class: "spinner", "aria-hidden": "true" }), "Tailoring…");
-  else tailorButton.append("Tailor resume");
+  if (label) tailorButton.append(el("span", { class: "spinner", "aria-hidden": "true" }), label);
+  else tailorButton.append(TAILOR_LABEL);
+}
+
+async function checkAndTailor() {
+  if (!postingInput.value.trim()) {
+    showError("Paste a job posting (or a link to it) in step 1 first.");
+    postingInput.focus();
+    return;
+  }
+  if (!masterResumeInput.value.trim()) {
+    showError("Add your master resume in step 2 first: paste it or choose a Word file.");
+    masterResumeInput.focus();
+    return;
+  }
+  clearError();
+  setBusy("Checking eligibility…"); // before reading a link too, so a double-click can't start two runs
+  try {
+    if (!(await checkEligibility())) return; // e.g. not a job posting: nothing to tailor to
+    setBusy("Tailoring…");
+    await tailorResume();
+  } finally {
+    setBusy(null);
+  }
 }
 
 async function tailorResume() {
@@ -626,7 +627,6 @@ async function tailorResume() {
     master_resume: masterResumeInput.value,
     background_notes: backgroundNotesText(),
   };
-  setTailoring(true);
   try {
     const result = await api("/api/tailor", request);
     tailorState = {
@@ -636,6 +636,7 @@ async function tailorResume() {
       gaps: result.gaps,
     };
     renderTailored(true);
+    renderEligibilityRecap();
     renderGaps(result.gaps);
     copyBlock.hidden = false;
     plainTextBox.classList.add("collapsed"); // a new resume starts as a short preview
@@ -650,12 +651,22 @@ async function tailorResume() {
     });
   } catch (_) {
     // The error is already shown.
-  } finally {
-    setTailoring(false);
   }
 }
 
-tailorButton.addEventListener("click", tailorResume);
+tailorButton.addEventListener("click", checkAndTailor);
+
+// The page scrolls to the tailored resume when it's ready, so the eligibility result is repeated in one
+// line at its top, with a link back to the full check: a dealbreaker shouldn't scroll out of sight.
+const eligibilityRecap = document.getElementById("eligibility-recap");
+function renderEligibilityRecap() {
+  if (!lastStartDate) return;
+  const tally = eligibilityTally(lastStartDate);
+  const tone = tally.notMet ? "bad" : tally.check ? "warn" : "good";
+  const link = el("a", { href: "#exhibit-1" }, "See the eligibility check");
+  eligibilityRecap.replaceChildren(statusCell("span", tone, `Eligibility: ${eligibilityTitle(tally)} `), link);
+  eligibilityRecap.hidden = false;
+}
 
 function allBullets() {
   return tailorState.sections.flatMap((s) => s.entries.flatMap((e) => e.bullets));

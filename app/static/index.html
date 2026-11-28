@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" />
-  <link rel="stylesheet" href="/static/styles.css?v=15" />
+  <link rel="stylesheet" href="/static/styles.css?v=16" />
   <!-- Filled from .env by the "/" route in app/main.py -->
   <meta name="posthog-token" content="{{POSTHOG_PROJECT_TOKEN}}" />
   <meta name="posthog-host" content="{{POSTHOG_HOST}}" />
@@ -50,14 +50,14 @@
         <textarea id="posting" rows="10" placeholder="Paste the job posting text, or a link to it"></textarea>
         <p id="posting-link-error" class="file-error" role="alert" hidden></p>
 
-        <button id="check-start-date" class="primary" type="button">Check eligibility</button>
+        <p class="hint next-step">Next, add your experience in step 2. One button checks your eligibility and tailors your resume.</p>
       </section>
 
-      <section class="exhibit" aria-labelledby="exhibit-1-title" aria-live="polite">
+      <section id="exhibit-1" class="exhibit" aria-labelledby="exhibit-1-title" aria-live="polite">
         <p class="exhibit-no">Exhibit 1 · Eligibility</p>
         <div id="start-date-result">
           <h3 id="exhibit-1-title" class="action-title empty">Your eligibility check appears here.</h3>
-          <p class="exhibit-sub">Paste a posting and choose Check eligibility. Every result shows the exact line it came from, so you can check it in seconds.</p>
+          <p class="exhibit-sub">Paste a posting, add your experience, and choose Check eligibility &amp; tailor. Every result shows the exact line it came from, so you can check it in seconds.</p>
           <table class="exhibit-table ghost">
             <thead><tr><th scope="col">Requirement</th><th scope="col">Status</th><th scope="col">What the posting says</th></tr></thead>
             <tbody>
@@ -110,13 +110,14 @@
           </span>
         </div>
 
-        <button id="tailor" class="primary" type="button" disabled>Tailor resume</button>
-        <p id="tailor-hint" class="hint">Check eligibility first.</p>
+        <button id="tailor" class="primary" type="button">Check eligibility &amp; tailor</button>
+        <p class="hint">Checks the posting in step 1 against your availability, then tailors your resume to it. Takes about a minute.</p>
       </section>
 
       <!-- 3. Results -->
       <section id="step-results" class="exhibit" aria-labelledby="results-heading">
         <p class="exhibit-no">Exhibit 2 · Tailored resume</p>
+        <p id="eligibility-recap" class="eligibility-recap" hidden></p>
         <h3 id="results-heading" class="action-title empty">Your tailored resume appears here.</h3>
         <p id="tailor-summary" class="exhibit-sub" aria-live="polite">Every bullet shows the lines it came from. <strong>Unverified</strong> bullets couldn't be traced and are left out unless you put them back.</p>
         <!-- Stays at the top while scrolling the results: jump to what needs a decision -->
@@ -151,6 +152,6 @@
     </div>
   </main>
 
-  <script src="/static/app.js?v=14"></script>
+  <script src="/static/app.js?v=15"></script>
 </body>
 </html>

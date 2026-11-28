@@ -194,7 +194,7 @@ One authored moment: when an exhibit fills, a highlighter swipe draws across eac
 ## Components
 
 ### Top bar
-Deck Navy, 64px tall, wordmark then three tabs ("1 Start date", "2 Your experience", "3 Tailored resume"). The current step's tab has `aria-current="step"`, full white text, and a 3px highlighter underline.
+Deck Navy, 64px tall, wordmark then three tabs ("1 Eligibility", "2 Your experience", "3 Tailored resume"). The current step's tab has `aria-current="step"`, full white text, and a 3px highlighter underline.
 
 ### Skip link
 "Skip to the posting," hidden above the top bar until a keyboard user tabs to it, then shown in Deck Navy on Highlighter at the top left.
@@ -209,10 +209,12 @@ A 24px SVG glyph followed by the status word, in the status color: filled green 
 Italic text on a highlighter wash, with a 13px Muted source line under it ("Quoted word for word from the posting").
 
 ### Traced bullet
+Exhibit 2 opens with the eligibility recap: one line on a Ground wash with 4px corners (no side border), the eligibility action title with its 20px status mark, and a teal "See the eligibility check" link to Exhibit 1 (the page scrolls to Exhibit 2 when tailoring ends, so a dealbreaker stays in sight).
+
 A row in Exhibit 2: status mark and word in a 130px column, then the bullet text, an amber flag reason (Unverified only), italic source lines ("From your resume: …"), and Remove / Put back / Edit link buttons. Unverified rows get a warm wash fading right; removed bullets are struck through in Muted and stay visible.
 
 ### Buttons
-- **Primary:** Teal, white 700 16px label, 12px × 22px, 4px corners. Disabled at 75% with a wait cursor while working; "Tailor resume" sits at 45% and not-allowed until a start date is checked.
+- **Primary:** Teal, white 700 16px label, 12px × 22px, 4px corners. Disabled at 75% with a wait cursor while working. The one step-2 button, "Check eligibility & tailor," is always enabled; it names the step in progress ("Checking eligibility…", "Tailoring…") and asks for a missing posting or resume in the error banner.
 - **Link:** Teal 600 13px, underline on hover. **Quiet link** ("Try a sample posting"): Muted 400 with a Rule-colored underline, turning teal on hover.
 
 ### Fields
