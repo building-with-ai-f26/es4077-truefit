@@ -161,6 +161,7 @@ function revealResults() {
   resultsSection.hidden = false;
   resultsTab.hidden = false;
   document.getElementById("what-you-get").hidden = true; // the real results take its place
+  updateMap();
 }
 
 let tailoredKey = null; // the posting + availability + resume the tailored resume on screen was made from
@@ -169,6 +170,7 @@ function showResults() {
   revealResults();
   document.getElementById("exhibit-2").hidden = false;
   tailoredKey = checkKey();
+  updateMap();
   document.getElementById("results-title").focus({ preventScroll: true }); // keyboard and screen readers land on the results
   resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -647,7 +649,10 @@ async function checkAndTailor() {
   }
   clearError();
   // A resume made for a different posting or resume mustn't sit under the new eligibility check.
-  if (tailoredKey !== null && tailoredKey !== checkKey()) document.getElementById("exhibit-2").hidden = true;
+  if (tailoredKey !== null && tailoredKey !== checkKey()) {
+    document.getElementById("exhibit-2").hidden = true;
+    updateMap();
+  }
   setBusy("Checking eligibility…"); // before reading a link too, so a double-click can't start two runs
   try {
     if (!(await checkEligibility())) return; // e.g. not a job posting: nothing to tailor to
@@ -674,7 +679,6 @@ async function tailorResume() {
       gaps: result.gaps,
     };
     renderTailored(true);
-    renderEligibilityRecap();
     renderGaps(result.gaps);
     copyBlock.hidden = false;
     plainTextBox.classList.add("collapsed"); // a new resume starts as a short preview
@@ -692,18 +696,6 @@ async function tailorResume() {
 }
 
 tailorButton.addEventListener("click", checkAndTailor);
-
-// The page scrolls to the tailored resume when it's ready, so the eligibility result is repeated in one
-// line at its top, with a link back to the full check: a dealbreaker shouldn't scroll out of sight.
-const eligibilityRecap = document.getElementById("eligibility-recap");
-function renderEligibilityRecap() {
-  if (!lastStartDate) return;
-  const tally = eligibilityTally(lastStartDate);
-  const tone = tally.notMet ? "bad" : tally.check ? "warn" : "good";
-  const link = el("a", { href: "#exhibit-1" }, "See the eligibility check");
-  eligibilityRecap.replaceChildren(statusCell("span", tone, `Eligibility: ${eligibilityTitle(tally)} `), link);
-  eligibilityRecap.hidden = false;
-}
 
 function allBullets() {
   return tailorState.sections.flatMap((s) => s.entries.flatMap((e) => e.bullets));
@@ -742,13 +734,15 @@ function headerRows(entry, linesById) {
 
 function renderTailored(fresh = false) {
   tailoredBox.replaceChildren();
+  bulletSeq = 0;
   tailoredBox.classList.toggle("fresh", fresh);
   const [name, details] = contactRows(tailorState.linesById);
   if (name) tailoredBox.append(el("div", { class: "resume-contact" },
     el("div", { class: "resume-name" }, name), details ? el("div", { class: "resume-contact-details" }, details) : null));
   for (const section of tailorState.sections) {
     // "Only unverified" hides traced bullets, and any job or section left with nothing to decide.
-    const shown = (entry) => entry.bullets.filter((b) => !tailorState.onlyUnverified || b.status === "flagged");
+    // A bullet just edited to Traced stays in view under the filter, so the student sees the re-check result.
+    const shown = (entry) => entry.bullets.filter((b) => !tailorState.onlyUnverified || b.status === "flagged" || b.justEdited);
     if (tailorState.onlyUnverified && !section.entries.some((e) => shown(e).length)) continue;
     tailoredBox.append(el("h3", { class: "resume-section" }, section.heading));
     for (const entry of section.entries) {
@@ -790,52 +784,61 @@ function renderTailored(fresh = false) {
     ? `${kept} kept in the copy-ready resume. ${flagged} unverified ${flagged === 1 ? "bullet is" : "bullets are"} left out unless you put ${flagged === 1 ? "it" : "them"} back.`
     : `${kept} kept in the copy-ready resume. Each bullet shows the lines it came from.`);
   plainTextBox.value = renderPlainText(tailorState.sections, tailorState.linesById);
-  updateResultsBar();
+  updateMap();
 }
+
+// Compact bullets (Dec 1): the text and a small source tag. Tapping opens the details right under the
+// bullet (where it came from, Remove / Put back, Edit), so the resume fits on screen and your eyes stay put.
+let bulletSeq = 0; // numbers each bullet's details region; renderTailored resets it
 
 function renderBullet(bullet, entry) {
   const traced = bullet.status === "traced";
+  const id = `bullet-details-${++bulletSeq}`;
   // Only bullets the student removed are crossed out; unverified ones stay readable while left out.
-  const item = el("li", { class: `bullet ${bullet.status}${bullet.removed ? " removed" : ""}` });
-  const body = el("div", { class: "bullet-body" }, el("span", { class: "bullet-text" }, bullet.text));
-  item.append(statusCell("span", traced ? "good" : "warn", traced ? "Traced" : "Unverified"), body);
-  if (!traced && bullet.flag_reason) {
-    body.append(el("p", { class: "flag-reason" }, bullet.included || bullet.removed ? bullet.flag_reason : `Left out of your resume. ${bullet.flag_reason.replace(/\.$/, "")}.`));
-  }
+  const item = el("li", { class: `bullet ${bullet.status}${bullet.removed ? " removed" : ""}${bullet.open ? " open" : ""}` });
+  const tag = traced ? (bullet.source_line_ids || []).join(", ") : "Unverified";
+  const toggle = el("button", { class: "bullet-toggle", type: "button", "aria-expanded": String(Boolean(bullet.open)), "aria-controls": id },
+    el("span", { class: "bullet-text" }, bullet.text), " ", el("span", { class: "source-tag" }, tag));
+  toggle.addEventListener("click", () => {
+    bullet.open = !bullet.open;
+    if (bullet.open) track("bullet_opened", { status: bullet.status });
+    rerenderKeepingFocus(id);
+  });
 
-  // Sources double a bullet's height, so traced bullets hide them behind "Show source";
-  // unverified bullets always show them, since that's what the student needs to judge.
-  const showSources = !traced || bullet.showSources;
+  const details = el("div", { class: "bullet-details", id });
+  details.hidden = !bullet.open;
+  if (!traced && bullet.flag_reason) {
+    details.append(el("p", { class: "flag-reason" }, bullet.included || bullet.removed ? bullet.flag_reason : `Left out of your resume. ${bullet.flag_reason.replace(/\.$/, "")}.`));
+  }
   const sources = el("div", { class: "sources" });
-  for (const id of showSources ? bullet.source_line_ids : []) {
-    const line = tailorState.linesById.get(id);
+  for (const lineId of bullet.source_line_ids || []) {
+    const line = tailorState.linesById.get(lineId);
     if (line) sources.append(el("p", { class: "quote" }, `${line.source === "notes" ? "From your writing" : "From your resume"}: “${line.text.replace(/^(?:-(?!\d)|[*•●▪◦·–—])\s*/, "")}”`));
   }
-  body.append(sources);
+  details.append(sources);
 
   // Remove crosses a bullet out and leaves it out; Put back restores it. Unverified bullets start left out
   // without being crossed out, and a put-back unverified bullet stays marked Unverified (FR-012c).
   const controls = el("div", { class: "bullet-controls" });
-  const toggle = el("button", { class: "link-button", type: "button" }, bullet.included ? "Remove" : "Put back");
-  toggle.addEventListener("click", () => {
+  const keep = el("button", { class: "link-button", type: "button" }, bullet.included ? "Remove" : "Put back");
+  keep.addEventListener("click", () => {
     bullet.included = !bullet.included;
     bullet.removed = !bullet.included; // pressing Remove crosses it out; Put back clears that
     track(bullet.included ? "bullet_put_back" : "bullet_removed", { status: bullet.status });
-    renderTailored();
+    rerenderKeepingFocus(id);
   });
   const edit = el("button", { class: "link-button", type: "button" }, "Edit");
   edit.addEventListener("click", () => startEdit(item, bullet, entry));
-  controls.append(toggle, edit);
-  if (traced) {
-    const source = el("button", { class: "link-button", type: "button" }, bullet.showSources ? "Hide source" : "Show source");
-    source.addEventListener("click", () => {
-      bullet.showSources = !bullet.showSources;
-      renderTailored();
-    });
-    controls.append(source);
-  }
-  body.append(controls);
+  controls.append(keep, edit);
+  details.append(controls);
+  item.append(toggle, details);
   return item;
+}
+
+// Re-rendering rebuilds the list; put keyboard focus back on the same bullet.
+function rerenderKeepingFocus(detailsId) {
+  renderTailored();
+  document.querySelector(`[aria-controls="${detailsId}"]`)?.focus();
 }
 
 // ---- Gap list (User Story 3): Required and Preferred, each quoted from the posting ----------------
@@ -891,10 +894,13 @@ function startEdit(item, bullet, entry) {
   box.value = bullet.text;
   const save = el("button", { class: "link-button", type: "button" }, "Save and re-check");
   const cancel = el("button", { class: "link-button", type: "button" }, "Cancel");
-  item.querySelector(".bullet-text").replaceWith(box);
+  // The edit box opens in the bullet's details (a text box can't sit inside the bullet's button).
+  item.querySelector(".bullet-details").hidden = false;
   item.querySelector(".bullet-controls").replaceChildren(save, cancel);
+  item.querySelector(".bullet-controls").before(box);
   box.focus();
-  cancel.addEventListener("click", renderTailored);
+  const detailsId = item.querySelector(".bullet-details").id;
+  cancel.addEventListener("click", () => rerenderKeepingFocus(detailsId));
   save.addEventListener("click", async () => {
     const text = box.value.trim();
     if (!text) return;
@@ -910,9 +916,9 @@ function startEdit(item, bullet, entry) {
         background_notes: tailorState.request.background_notes,
       });
       Object.assign(bullet, { text, edited: true, status: check.status, flag_reason: check.flag_reason,
-                              source_line_ids: check.source_line_ids }); // included is unchanged (FR-012b)
+                              source_line_ids: check.source_line_ids, open: true, justEdited: true }); // included is unchanged (FR-012b)
       track("bullet_edited", { status: check.status });
-      renderTailored();
+      rerenderKeepingFocus(detailsId);
     } catch (_) {
       save.disabled = false;
       save.textContent = "Save and re-check";
@@ -925,7 +931,7 @@ const copyButton = document.getElementById("copy-resume");
 // Copy inside the click itself (some browsers refuse clipboard writes after an await),
 // and only say "Copied" when it worked.
 copyButton.addEventListener("click", async () => {
-  plainTextBox.focus();
+  plainTextBox.focus({ preventScroll: true }); // Copy from the map mustn't jump the page
   plainTextBox.select();
   let copied = false;
   try {
@@ -1000,33 +1006,46 @@ async function downloadResume(kind, label, button) {
   }
 }
 
-// ---- Jump bar: stays on screen while scrolling; jumps to unverified bullets, gaps, and export -------
-
-const resultsBar = document.getElementById("results-bar");
-const jumpUnverified = document.getElementById("jump-unverified");
-const jumpGaps = document.getElementById("jump-gaps");
-const onlyUnverified = document.getElementById("only-unverified");
+// ---- Results map: "you are here", counts, the Only unverified filter, and the downloads (Dec 1) ----
+// It was easy to lose your place in the results. The panel never changes with what you tap: only the
+// highlight and the counts move. On phones it's a bar along the top (styles.css).
+const mapLinks = [...document.querySelectorAll(".map-link")];
+const mapLink = (section) => mapLinks.find((link) => link.dataset.section === section);
+const mapTools = document.querySelector(".map-tools");
+const onlyUnverified = document.getElementById("map-only-unverified");
+const exhibit2 = document.getElementById("exhibit-2");
+const SECTION_TARGETS = { eligibility: "exhibit-1", resume: "exhibit-2", gaps: "gap-block" }; // the resume part starts at its exhibit title
 let jumpIndex = -1;
 
-function updateResultsBar() {
+function setCount(section, text) {
+  mapLink(section).querySelector(".map-count").textContent = text ? ` · ${text}` : "";
+}
+
+function updateMap() {
+  const tailored = Boolean(tailorState) && !exhibit2.hidden;
+  mapLink("resume").hidden = !tailored;
+  mapLink("gaps").hidden = !tailored;
+  mapTools.hidden = !tailored;
+  if (!tailored) return highlightMap();
   const flagged = allBullets().filter((b) => b.status === "flagged").length;
   if (!flagged && tailorState.onlyUnverified) {
     tailorState.onlyUnverified = false; // the last unverified bullet was fixed; show everything again
     renderTailored();
     return;
   }
-  resultsBar.hidden = false;
-  jumpUnverified.textContent = flagged ? `Next unverified (${flagged})` : "No unverified bullets";
-  jumpUnverified.disabled = !flagged;
-  onlyUnverified.disabled = !flagged;
-  onlyUnverified.checked = Boolean(tailorState.onlyUnverified);
+  // "To check": unverified bullets the student hasn't decided on yet (put back or removed counts as decided).
+  const undecided = allBullets().filter((b) => b.status === "flagged" && !b.included && !b.removed).length;
+  setCount("resume", undecided ? `${undecided} to check` : "");
   const gaps = tailorState.gaps;
   const rows = gaps && !gaps.none_found ? gapRows(gaps.required).length + gapRows(gaps.preferred).length : 0;
-  jumpGaps.textContent = rows ? `Gaps (${rows})` : "No gaps";
+  setCount("gaps", rows ? String(rows) : "none");
+  onlyUnverified.disabled = !flagged;
+  onlyUnverified.checked = Boolean(tailorState.onlyUnverified);
+  highlightMap();
 }
 
-// Each press moves to the next unverified bullet, opening any folded job that holds one.
-jumpUnverified.addEventListener("click", () => {
+// Each call moves to the next unverified bullet, opening any folded job that holds one.
+function nextUnverified() {
   const folded = tailorState.sections.flatMap((s) => s.entries).filter((e) => e.collapsed && e.bullets.some((b) => b.status === "flagged"));
   if (folded.length) {
     folded.forEach((e) => { e.collapsed = false; });
@@ -1038,11 +1057,57 @@ jumpUnverified.addEventListener("click", () => {
   items.forEach((item) => item.classList.remove("jumped"));
   items[jumpIndex].classList.add("jumped");
   items[jumpIndex].scrollIntoView({ behavior: "smooth", block: "center" });
-});
-jumpGaps.addEventListener("click", () => gapBlock.scrollIntoView({ behavior: "smooth", block: "start" }));
-document.getElementById("jump-export").addEventListener("click", () => copyBlock.scrollIntoView({ behavior: "smooth", block: "start" }));
+  items[jumpIndex].querySelector(".bullet-toggle").focus({ preventScroll: true });
+}
+
+// "You are here": the last visible part whose top has passed the top fifth of the screen (or, at the very
+// bottom of the page, the last part on screen).
+function highlightMap() {
+  const shown = mapLinks.filter((link) => !link.hidden);
+  const line = window.innerHeight * 0.2;
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  let current = shown[0];
+  for (const link of shown) {
+    const top = document.getElementById(SECTION_TARGETS[link.dataset.section]).getBoundingClientRect().top;
+    if (top <= line || (atBottom && top < window.innerHeight)) current = link;
+  }
+  for (const link of mapLinks) {
+    if (link === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+let highlightQueued = false;
+window.addEventListener("scroll", () => {
+  if (highlightQueued || resultsSection.hidden) return;
+  highlightQueued = true;
+  requestAnimationFrame(() => { highlightQueued = false; highlightMap(); });
+}, { passive: true });
+
+for (const link of mapLinks) {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    const section = link.dataset.section;
+    track("results_jumped", { section });
+    if (section === "resume" && allBullets().some((b) => b.status === "flagged" && !b.included && !b.removed)) return nextUnverified();
+    const target = document.getElementById(SECTION_TARGETS[section]);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.focus({ preventScroll: true }); // keyboard and screen readers move with the jump
+  });
+}
+
+// The panel's buttons press the copy block's own buttons, so there's one copy and download path. What those
+// say ("Copied", "runs past one page") is repeated under the panel's buttons, where the student is looking.
+const mapStatus = document.getElementById("map-status");
+new MutationObserver(() => { mapStatus.textContent = copyStatus.textContent; })
+  .observe(copyStatus, { childList: true, characterData: true, subtree: true });
+const EXPORT_BUTTONS = { pdf: "download-pdf", docx: "download-docx", copy: "copy-resume" };
+for (const button of document.querySelectorAll("[data-export]")) {
+  button.addEventListener("click", () => document.getElementById(EXPORT_BUTTONS[button.dataset.export]).click());
+}
+
 onlyUnverified.addEventListener("change", () => {
   tailorState.onlyUnverified = onlyUnverified.checked;
+  allBullets().forEach((b) => { b.justEdited = false; });
   jumpIndex = -1;
   renderTailored();
   track("only_unverified_toggled", { on: onlyUnverified.checked });
