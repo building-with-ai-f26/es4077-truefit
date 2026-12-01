@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" />
-  <link rel="stylesheet" href="/static/styles.css?v=20" />
+  <link rel="stylesheet" href="/static/styles.css?v=21" />
   <!-- Filled from .env by the "/" route in app/main.py -->
   <meta name="posthog-token" content="{{POSTHOG_PROJECT_TOKEN}}" />
   <meta name="posthog-host" content="{{POSTHOG_HOST}}" />
@@ -145,17 +145,18 @@
             <button class="secondary" type="button" data-export="docx">Download Word</button>
             <button class="primary" type="button" data-export="copy">Copy</button>
           </div>
+          <p id="map-status" class="map-status" aria-live="polite"></p>
         </div>
       </aside>
 
       <div class="results-main">
 
-      <section id="exhibit-1" class="exhibit" aria-labelledby="exhibit-1-title" aria-live="polite">
+      <section id="exhibit-1" class="exhibit" tabindex="-1" aria-labelledby="exhibit-1-title" aria-live="polite">
         <p class="exhibit-no">Exhibit 1 · Eligibility</p>
         <div id="start-date-result"></div>
       </section>
 
-      <section id="exhibit-2" class="exhibit" aria-labelledby="results-heading" hidden>
+      <section id="exhibit-2" class="exhibit" tabindex="-1" aria-labelledby="results-heading" hidden>
         <p class="exhibit-no">Exhibit 2 · Tailored resume</p>
         <h3 id="results-heading" class="action-title">Your tailored resume</h3>
         <p id="tailor-summary" class="exhibit-sub" aria-live="polite">Every bullet shows the lines it came from. <strong>Unverified</strong> bullets couldn't be traced and are left out unless you put them back.</p>
@@ -163,7 +164,7 @@
         <div id="tailored-resume"></div>
 
         <!-- Gaps come before the copy-ready text so students see what to fix before they copy. -->
-        <div id="gap-block" class="gap-block" hidden>
+        <div id="gap-block" class="gap-block" tabindex="-1" hidden>
           <h3 id="gap-title" class="gap-title">What the posting asks for that your resume doesn't show</h3>
           <p class="hint">TrueFit won't claim these for you. Each one is quoted from the posting.</p>
           <div id="gap-list"></div>
@@ -191,6 +192,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js?v=19"></script>
+  <script src="/static/app.js?v=20"></script>
 </body>
 </html>

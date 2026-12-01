@@ -741,7 +741,8 @@ function renderTailored(fresh = false) {
     el("div", { class: "resume-name" }, name), details ? el("div", { class: "resume-contact-details" }, details) : null));
   for (const section of tailorState.sections) {
     // "Only unverified" hides traced bullets, and any job or section left with nothing to decide.
-    const shown = (entry) => entry.bullets.filter((b) => !tailorState.onlyUnverified || b.status === "flagged");
+    // A bullet just edited to Traced stays in view under the filter, so the student sees the re-check result.
+    const shown = (entry) => entry.bullets.filter((b) => !tailorState.onlyUnverified || b.status === "flagged" || b.justEdited);
     if (tailorState.onlyUnverified && !section.entries.some((e) => shown(e).length)) continue;
     tailoredBox.append(el("h3", { class: "resume-section" }, section.heading));
     for (const entry of section.entries) {
@@ -898,7 +899,8 @@ function startEdit(item, bullet, entry) {
   item.querySelector(".bullet-controls").replaceChildren(save, cancel);
   item.querySelector(".bullet-controls").before(box);
   box.focus();
-  cancel.addEventListener("click", renderTailored);
+  const detailsId = item.querySelector(".bullet-details").id;
+  cancel.addEventListener("click", () => rerenderKeepingFocus(detailsId));
   save.addEventListener("click", async () => {
     const text = box.value.trim();
     if (!text) return;
@@ -914,9 +916,9 @@ function startEdit(item, bullet, entry) {
         background_notes: tailorState.request.background_notes,
       });
       Object.assign(bullet, { text, edited: true, status: check.status, flag_reason: check.flag_reason,
-                              source_line_ids: check.source_line_ids, open: true }); // included is unchanged (FR-012b)
+                              source_line_ids: check.source_line_ids, open: true, justEdited: true }); // included is unchanged (FR-012b)
       track("bullet_edited", { status: check.status });
-      renderTailored();
+      rerenderKeepingFocus(detailsId);
     } catch (_) {
       save.disabled = false;
       save.textContent = "Save and re-check";
@@ -929,7 +931,7 @@ const copyButton = document.getElementById("copy-resume");
 // Copy inside the click itself (some browsers refuse clipboard writes after an await),
 // and only say "Copied" when it worked.
 copyButton.addEventListener("click", async () => {
-  plainTextBox.focus();
+  plainTextBox.focus({ preventScroll: true }); // Copy from the map mustn't jump the page
   plainTextBox.select();
   let copied = false;
   try {
@@ -1031,7 +1033,9 @@ function updateMap() {
     renderTailored();
     return;
   }
-  setCount("resume", flagged ? `${flagged} to check` : "");
+  // "To check": unverified bullets the student hasn't decided on yet (put back or removed counts as decided).
+  const undecided = allBullets().filter((b) => b.status === "flagged" && !b.included && !b.removed).length;
+  setCount("resume", undecided ? `${undecided} to check` : "");
   const gaps = tailorState.gaps;
   const rows = gaps && !gaps.none_found ? gapRows(gaps.required).length + gapRows(gaps.preferred).length : 0;
   setCount("gaps", rows ? String(rows) : "none");
@@ -1053,6 +1057,7 @@ function nextUnverified() {
   items.forEach((item) => item.classList.remove("jumped"));
   items[jumpIndex].classList.add("jumped");
   items[jumpIndex].scrollIntoView({ behavior: "smooth", block: "center" });
+  items[jumpIndex].querySelector(".bullet-toggle").focus({ preventScroll: true });
 }
 
 // "You are here": the last visible part whose top has passed the top fifth of the screen (or, at the very
@@ -1083,12 +1088,18 @@ for (const link of mapLinks) {
     event.preventDefault();
     const section = link.dataset.section;
     track("results_jumped", { section });
-    if (section === "resume" && allBullets().some((b) => b.status === "flagged")) return nextUnverified();
-    document.getElementById(SECTION_TARGETS[section]).scrollIntoView({ behavior: "smooth", block: "start" });
+    if (section === "resume" && allBullets().some((b) => b.status === "flagged" && !b.included && !b.removed)) return nextUnverified();
+    const target = document.getElementById(SECTION_TARGETS[section]);
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.focus({ preventScroll: true }); // keyboard and screen readers move with the jump
   });
 }
 
-// The panel's buttons press the copy block's own buttons, so there's one copy and download path.
+// The panel's buttons press the copy block's own buttons, so there's one copy and download path. What those
+// say ("Copied", "runs past one page") is repeated under the panel's buttons, where the student is looking.
+const mapStatus = document.getElementById("map-status");
+new MutationObserver(() => { mapStatus.textContent = copyStatus.textContent; })
+  .observe(copyStatus, { childList: true, characterData: true, subtree: true });
 const EXPORT_BUTTONS = { pdf: "download-pdf", docx: "download-docx", copy: "copy-resume" };
 for (const button of document.querySelectorAll("[data-export]")) {
   button.addEventListener("click", () => document.getElementById(EXPORT_BUTTONS[button.dataset.export]).click());
@@ -1096,6 +1107,7 @@ for (const button of document.querySelectorAll("[data-export]")) {
 
 onlyUnverified.addEventListener("change", () => {
   tailorState.onlyUnverified = onlyUnverified.checked;
+  allBullets().forEach((b) => { b.justEdited = false; });
   jumpIndex = -1;
   renderTailored();
   track("only_unverified_toggled", { on: onlyUnverified.checked });

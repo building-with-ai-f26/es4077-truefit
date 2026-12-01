@@ -175,6 +175,9 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .map-tools { margin: 12px 18px 0; padding-top: 14px; border-top: 1px solid var(--rule); display: grid; gap: 14px; }
 .map-exports { display: grid; gap: 8px; }
 .map-exports button { justify-content: center; width: 100%; }
+.map-status { margin: 0; font-size: 13px; color: var(--muted); }
+.map-status:empty { display: none; }
+#exhibit-1:focus, #exhibit-2:focus, #gap-block:focus { outline: none; }
 .result-tab { gap: 6px !important; }
 
 /* ---- Bands: inputs on the left, the exhibit on the right ---------------- */
