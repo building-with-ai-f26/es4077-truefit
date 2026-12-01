@@ -25,6 +25,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* steps, help text and results hide with the hidden attribute */
 
 body {
   margin: 0;

@@ -151,12 +151,90 @@ function quoted(text, source) {
   return p;
 }
 
-// Underline the tab for the step the student is on.
-function setStep(id) {
+// ---- Steps: one open at a time (Dec 1: the empty first screen felt busy) ----------------
+// The open step shows in full; a step before it shrinks to a one-line summary with Edit; step 2 is a faded
+// title until it's been opened. The results aren't a step: they appear only once there's a result.
+const STEPS = {
+  posting: { section: document.getElementById("step-posting"), summary: document.getElementById("posting-summary") },
+  about_you: { section: document.getElementById("step-resume"), summary: document.getElementById("about-summary") },
+};
+const resultsTab = document.getElementById("tab-results");
+const opened = { posting: true, about_you: false };
+
+function summaryText(step) {
+  if (step === "posting") {
+    const first = postingInput.value.split("\n").map((line) => line.trim()).find(Boolean);
+    if (!first) return "No posting yet";
+    return first.length > 60 ? `${first.slice(0, 59)}…` : first;
+  }
+  const start = availabilityInput.value.trim() || "June 2027";
+  const resume = !masterResumeInput.value.trim() ? "No resume yet"
+    : resumeFileStatus.hidden ? "Pasted resume" : resumeFileName.textContent;
+  return `Start: ${start} · ${resume}`;
+}
+
+function showSummary(step) {
+  const { section, summary } = STEPS[step];
+  section.querySelector(".step-body").hidden = true;
+  section.classList.remove("upcoming");
+  summary.querySelector(".summary-text").textContent = summaryText(step);
+  summary.hidden = false;
+}
+
+function markTab(step) {
   for (const tab of document.querySelectorAll(".steps a")) {
-    if (tab.getAttribute("href") === `#${id}`) tab.setAttribute("aria-current", "step");
+    if (tab.dataset.step === step || (step === "results" && tab === resultsTab)) tab.setAttribute("aria-current", "step");
     else tab.removeAttribute("aria-current");
   }
+}
+
+function openStep(step, via) {
+  opened[step] = true;
+  for (const [name, { section, summary }] of Object.entries(STEPS)) {
+    if (name === step) {
+      section.querySelector(".step-body").hidden = false;
+      section.classList.remove("upcoming");
+      summary.hidden = true;
+    } else if (opened[name]) {
+      showSummary(name);
+    } else {
+      section.querySelector(".step-body").hidden = true;
+      section.classList.add("upcoming");
+    }
+  }
+  markTab(step);
+  const heading = STEPS[step].section.querySelector("h2");
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: "nearest" });
+  track("step_opened", { step, via });
+}
+
+// The results: Exhibit 1 shows as soon as the check returns; showResults() adds the tailored resume.
+function revealResults() {
+  resultsSection.hidden = false;
+  resultsTab.hidden = false;
+}
+
+function showResults() {
+  revealResults();
+  document.getElementById("exhibit-2").hidden = false;
+  for (const step of Object.keys(STEPS)) showSummary(step);
+  markTab("results");
+  resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.getElementById("next-step").addEventListener("click", () => {
+  readPostingLink(); // a link still in the box starts reading now, as a paste would
+  openStep("about_you", "next");
+});
+for (const tab of document.querySelectorAll(".steps a[data-step]")) {
+  tab.addEventListener("click", (event) => {
+    event.preventDefault();
+    openStep(tab.dataset.step, "tab");
+  });
+}
+for (const button of document.querySelectorAll("[data-edit]")) {
+  button.addEventListener("click", () => openStep(button.dataset.edit, "edit"));
 }
 
 // Eligibility first, so tailoring always uses a posting that was checked (FR-008). Returns false when the
@@ -260,6 +338,7 @@ function renderStartDate(result) {
       el("th", { scope: "col" }, "What the posting says"))),
     rows);
 
+  revealResults();
   startDateResult.replaceChildren(
     el("h3", { id: "exhibit-1-title", class: "action-title" }, eligibilityTitle(eligibilityTally(result))),
     el("p", { class: "exhibit-sub" }, `Checked against your availability (${result.availability.label}) and the degrees on your resume. ${sponsorshipShown ? "Sponsorship and experience are" : "Experience is"} shown for your information.`),
@@ -607,11 +686,13 @@ function setBusy(label) {
 
 async function checkAndTailor() {
   if (!postingInput.value.trim()) {
+    openStep("posting", "error");
     showError("Paste a job posting (or a link to it) in step 1 first.");
     postingInput.focus();
     return;
   }
   if (!masterResumeInput.value.trim()) {
+    openStep("about_you", "error");
     showError("Add your master resume in step 2 first: paste it or choose a Word file.");
     masterResumeInput.focus();
     return;
@@ -646,8 +727,7 @@ async function tailorResume() {
     renderGaps(result.gaps);
     copyBlock.hidden = false;
     plainTextBox.classList.add("collapsed"); // a new resume starts as a short preview
-    setStep("step-results");
-    resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    showResults();
     const bullets = allBullets();
     track("resume_tailored", {
       bullets: bullets.length,

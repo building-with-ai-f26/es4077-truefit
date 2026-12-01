@@ -54,6 +54,7 @@ def page(browser):
     context.add_init_script(RECORD_EVENTS)
     context.route("**/*posthog.com/**", lambda r: r.abort())  # never send test clicks to the real project
     pg = context.new_page()
+    pg.set_default_timeout(5000)  # a missing element fails in seconds, not 30
     yield pg
     context.close()
 
