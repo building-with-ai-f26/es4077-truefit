@@ -146,6 +146,38 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .results-title { margin: 0 64px; padding: 12px 0 0; border-top: 2px solid var(--navy); font: 700 16px/1.4 var(--display); color: var(--navy); }
 .results { padding-top: 32px; }
 .results-title:focus { outline: none; }
+/* Laptop: results on the left, the "On this page" map on the right, in view while scrolling */
+.results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 980px) 260px;
+  grid-template-areas: "main map";
+  column-gap: 32px;
+  align-items: start;
+  padding-right: 32px;
+}
+.results-main { grid-area: main; min-width: 0; }
+.results-map {
+  grid-area: map;
+  position: sticky; top: 16px; z-index: 5;
+  margin-top: 40px; padding: 16px 0 18px;
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 4px;
+}
+.map-title { margin: 0 18px 8px; font: 700 13px var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); }
+.map-links { display: flex; flex-direction: column; }
+.map-link {
+  padding: 8px 18px 8px 15px; border-left: 3px solid transparent;
+  font: 600 16px var(--body); color: var(--ink); text-decoration: none;
+}
+.map-link:hover { background: var(--ground); }
+.map-link[aria-current="location"] { border-left-color: var(--teal); background: var(--ground); color: var(--navy); }
+.map-link:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
+.map-count { font-weight: 400; color: var(--muted); }
+.map-tools { margin: 12px 18px 0; padding-top: 14px; border-top: 1px solid var(--rule); display: grid; gap: 14px; }
+.map-exports { display: grid; gap: 8px; }
+.map-exports button { justify-content: center; width: 100%; }
+.map-status { margin: 0; font-size: 13px; color: var(--muted); }
+.map-status:empty { display: none; }
+#exhibit-1:focus, #exhibit-2:focus, #gap-block:focus { outline: none; }
 .result-tab { gap: 6px !important; }
 
 /* ---- Bands: inputs on the left, the exhibit on the right ---------------- */
@@ -320,10 +352,6 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
 .status.info { color: var(--navy); }
 
 /* One line at the top of the tailored resume repeating the eligibility result, linked to Exhibit 1 */
-.eligibility-recap { margin: 0 0 14px; padding: 10px 12px; border-radius: 4px; background: var(--ground); font-size: 15px; }
-.eligibility-recap .status { font-weight: 600; }
-.eligibility-recap .mark { width: 20px; height: 20px; margin-right: 8px; vertical-align: -5px; }
-.eligibility-recap a { color: var(--teal); font-weight: 600; white-space: nowrap; }
 
 /* Italic means verbatim: posting quotes and resume source lines only */
 .quote { margin: 0; font-style: italic; }
@@ -385,29 +413,31 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
 .sources .quote { font-size: 13px; color: var(--muted); }
 .sources .quote + .quote { margin-top: 2px; }
 .bullet-controls { display: flex; gap: 16px; margin-top: 8px; }
-.bullet-edit { margin-top: 2px; min-height: 4em; }
+.bullet-edit { margin-top: 8px; min-height: 4em; }
 
-/* Jump bar: sticks to the top of the window while scrolling the results */
-.results-bar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  margin: 16px 0 0;
-  padding: 10px 0;
-  background: var(--ground);
-  border-bottom: 1px solid var(--rule);
+/* Compact bullets in the tailored resume (Dec 1): text + source tag; tap to open the details in place.
+   (Gap rows keep the two-column .bullet layout above.) */
+#tailored-resume .bullet { display: block; padding: 0; }
+.bullet-toggle {
+  display: block; width: 100%; padding: 12px 8px; margin: 0;
+  border: 0; background: none; text-align: left; cursor: pointer;
+  font: 16px/1.5 var(--body); color: var(--ink);
 }
-.results-bar .link-button { font-size: 14px; }
-.results-bar .link-button:disabled { color: var(--muted); cursor: default; text-decoration: none; }
-.only-unverified { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 auto; font-size: 14px; font-weight: 400; color: var(--ink); }
+@media (hover: hover) { .bullet-toggle:hover .bullet-text { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; } }
+.bullet-toggle:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; border-radius: 4px; }
+.source-tag { margin-left: 6px; font-size: 13px; font-weight: 600; color: var(--teal); white-space: nowrap; }
+.bullet.flagged .source-tag { color: var(--warn); }
+#tailored-resume .bullet.open { background: var(--panel); }
+#tailored-resume .bullet.flagged.open { background: linear-gradient(90deg, var(--warn-bg), var(--panel) 70%); }
+.bullet-details { padding: 0 8px 14px; }
+.bullet-details .flag-reason { margin-top: 0; }
+.bullet-hint { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
+
+.only-unverified { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 400; color: var(--ink); }
 .bullet.jumped { outline: 2px solid var(--highlight-solid); outline-offset: 4px; }
 .entry-toggle { margin-top: 4px; }
 .entry-summary { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-#tailored-resume .bullet, #gap-block { scroll-margin-top: 64px; }
+#tailored-resume .bullet, #gap-block, #exhibit-1, #tailored-resume { scroll-margin-top: 16px; }
 
 /* Gap list: what the posting asks for that the student's lines don't back up */
 .gap-block { margin-top: 40px; padding-top: 16px; border-top: 2px solid var(--navy); }
@@ -468,6 +498,17 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
   .step { margin: 16px 0 0; padding: 22px 20px 24px; }
   .results-title { margin: 0 20px; }
   .results { padding-top: 24px; }
+  /* Phone: the map is a bar pinned to the top while the results are on screen; downloads stay below */
+  .results-grid { display: block; padding-right: 0; }
+  .results-map {
+    position: sticky; top: 0; margin: 16px 0 0; padding: 0;
+    border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+  }
+  .map-title, .map-tools { display: none !important; }
+  .map-links { flex-direction: row; overflow-x: auto; padding: 0 12px; }
+  .map-link { flex: none; padding: 12px 10px 10px; border-left: 0; border-bottom: 3px solid transparent; font-size: 15px; white-space: nowrap; }
+  .map-link[aria-current="location"] { border-bottom-color: var(--teal); background: none; }
+  #tailored-resume .bullet, #gap-block, #exhibit-1, #tailored-resume { scroll-margin-top: 56px; }
   .copy-row .label-help { width: 100%; }
   .action-title { font-size: 28px; }
   .error { margin: 16px 20px 0; }

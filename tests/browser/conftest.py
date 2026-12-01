@@ -61,10 +61,19 @@ def page(browser):
 
 @pytest.fixture
 def fake_api():
-    def route(page, case: str = "01_normal_tech_pm") -> None:
+    def route(page, case: str = "01_normal_tech_pm", flag: int = 0, fail_tailor: bool = False) -> None:
+        """Answer the API from a saved case. flag=N marks the first N bullets unverified (no saved case has one);
+        fail_tailor answers tailoring with a 503, as when the model is down."""
         saved = json.loads((RESULTS / f"{case}.json").read_text())
+        bullets = [b for s in saved["tailor"]["resume"]["sections"] for e in s["entries"] for b in e["bullets"]]
+        for bullet in bullets[:flag]:
+            bullet.update(status="flagged", included=False, flag_reason="Couldn't find this in your resume.")
         page.route("**/api/start-date", lambda r: r.fulfill(json=saved["start_date"]))
-        page.route("**/api/tailor", lambda r: r.fulfill(json=saved["tailor"]))
+        if fail_tailor:
+            page.route("**/api/tailor", lambda r: r.fulfill(
+                status=503, json={"error": {"code": "model_unavailable", "message": "Try again."}}))
+        else:
+            page.route("**/api/tailor", lambda r: r.fulfill(json=saved["tailor"]))
     return route
 
 

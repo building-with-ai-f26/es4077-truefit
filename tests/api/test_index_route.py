@@ -70,6 +70,18 @@ def test_page_says_what_you_will_get(client):
     assert html.index('id="what-you-get"') < html.index('id="step-posting"')  # first on a phone
 
 
+def test_results_have_a_map_with_downloads(client):
+    # Dec 1: it was easy to lose your place in the results and not know what was above or below.
+    html = page_html(client)
+    assert '<aside id="results-map"' in html
+    for section, href in [("eligibility", "#exhibit-1"), ("resume", "#tailored-resume"), ("gaps", "#gap-block")]:
+        assert f'data-section="{section}" href="{href}"' in html
+    for kind in ["docx", "pdf", "copy"]:
+        assert f'data-export="{kind}"' in html
+    assert 'id="results-bar"' not in html and 'id="eligibility-recap"' not in html
+    assert "Tap a bullet to see where it came from." in html
+
+
 def test_resume_and_notes_boxes_say_upload_type_or_paste(client):
     # Dec 1 (student): the boxes should say you can upload, type, or paste.
     html = page_html(client)
