@@ -223,6 +223,17 @@ function showResults() {
   resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+// ? buttons: each opens its explanation in place (not a hover tip, so it works on phones). Only opening is tracked.
+document.addEventListener("click", (event) => {
+  const button = event.target.closest(".help-toggle");
+  if (!button) return;
+  const help = document.getElementById(button.getAttribute("aria-controls"));
+  const open = button.getAttribute("aria-expanded") !== "true";
+  button.setAttribute("aria-expanded", String(open));
+  help.hidden = !open;
+  if (open) track("help_opened", { field: button.dataset.field.replace(/-/g, "_") });
+});
+
 document.getElementById("next-step").addEventListener("click", () => {
   readPostingLink(); // a link still in the box starts reading now, as a paste would
   openStep("about_you", "next");
