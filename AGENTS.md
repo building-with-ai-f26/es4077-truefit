@@ -22,7 +22,7 @@
 - **Restore the design skills:** `npx skills install` (reads `skills-lock.json`). `web-design-guidelines` is committed; `design-taste-frontend` is git-ignored (39 MB) and adds a Stop hook while it's in use.
 
 ## 3. Project Structure
-- `app/main.py` — FastAPI app: serves the page, the `/api/start-date` (start date + eligibility), `/api/tailor`, `/api/verify-bullet`, `/api/read-docx`, and `/api/posting-link` routes, error handlers, and the PostHog server client.
+- `app/main.py` — FastAPI app: serves the page, the `/api/start-date` (start date + eligibility), `/api/tailor`, `/api/verify-bullet`, `/api/read-docx`, and `/api/posting-link` routes, `/health` (for an uptime checker: says "ok", no AI call, not rate-limited), error handlers, and the PostHog server client.
 - `app/start_date.py` — Start-date check. The model only finds and quotes start-date text; Python checks the quote and decides the verdict.
 - `app/llm.py` — The one place TrueFit calls the model (OpenRouter). Prompts and responses are never logged.
 - `app/eligibility.py` — Degree, sponsorship (internal key `work_authorization`), and years of experience, quoted in the start-date call. Python confirms each quote; degree gets a verdict from the degrees on the student's own Education lines (read by Python, never sent to the model), the other two are information only.
