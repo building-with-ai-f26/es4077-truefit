@@ -1,5 +1,7 @@
 # Step-by-step layout and easier results: design
 
+> **Revised Dec 1, after PR #83 went live:** the student found pressing Next friction for only two steps. Both steps now show at once and stay open above the results; there's no Next button, faded step 2, or summary lines, and the `step_opened` event is removed. Everything else below stands (help buttons, "About you", results not a step, PR B's map and compact bullets).
+
 Dec 1, 2026 · Build 5 polish before Demo Day (Dec 8)
 
 ## Why

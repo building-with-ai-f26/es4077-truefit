@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" />
-  <link rel="stylesheet" href="/static/styles.css?v=17" />
+  <link rel="stylesheet" href="/static/styles.css?v=18" />
   <!-- Filled from .env by the "/" route in app/main.py -->
   <meta name="posthog-token" content="{{POSTHOG_PROJECT_TOKEN}}" />
   <meta name="posthog-host" content="{{POSTHOG_HOST}}" />
@@ -19,8 +19,8 @@
   <header class="topbar">
     <h1 class="brand">TrueFit</h1>
     <nav class="steps" aria-label="Steps">
-      <a href="#step-posting" data-step="posting" aria-current="step"><b>1</b> Posting</a>
-      <a href="#step-resume" data-step="about_you"><b>2</b> About you</a>
+      <a href="#step-posting"><b>1</b> Posting</a>
+      <a href="#step-resume"><b>2</b> About you</a>
       <a id="tab-results" class="result-tab" href="#step-results" hidden>✓ <span class="full">Your results</span><span class="short">Results</span></a>
     </nav>
   </header>
@@ -28,10 +28,9 @@
   <main>
     <div id="error" class="error" role="alert" hidden></div>
 
-    <!-- Two steps, one open at a time (Dec 1). Explanations sit behind ? buttons. -->
+    <!-- Two steps, both shown at once (Dec 1). Explanations sit behind ? buttons. -->
     <section id="step-posting" class="step" aria-labelledby="posting-heading">
-      <h2 id="posting-heading" class="panel-title" tabindex="-1"><span class="step-no">1</span>The posting</h2>
-      <p id="posting-summary" class="step-summary" hidden><span class="summary-text"></span> <button class="link-button" type="button" data-edit="posting">Edit</button></p>
+      <h2 id="posting-heading" class="panel-title"><span class="step-no">1</span>The posting</h2>
       <div class="step-body">
         <div class="label-row">
           <span class="label-help">
@@ -49,14 +48,12 @@
         <textarea id="posting" rows="10" placeholder="Paste the job posting text, or a link to it"></textarea>
         <p id="posting-link-error" class="file-error" role="alert" hidden></p>
 
-        <button id="next-step" class="primary" type="button">Next: about you →</button>
       </div>
     </section>
 
-    <section id="step-resume" class="step upcoming" aria-labelledby="resume-heading">
-      <h2 id="resume-heading" class="panel-title" tabindex="-1"><span class="step-no">2</span>About you</h2>
-      <p id="about-summary" class="step-summary" hidden><span class="summary-text"></span> <button class="link-button" type="button" data-edit="about_you">Edit</button></p>
-      <div class="step-body" hidden>
+    <section id="step-resume" class="step" aria-labelledby="resume-heading">
+      <h2 id="resume-heading" class="panel-title"><span class="step-no">2</span>About you</h2>
+      <div class="step-body">
         <span class="label-help">
           <label for="availability">When can you start?</label>
           <button class="help-toggle" type="button" aria-expanded="false" aria-controls="help-start-date" data-field="start-date" aria-label="About your start date">?</button>
@@ -165,6 +162,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js?v=16"></script>
+  <script src="/static/app.js?v=17"></script>
 </body>
 </html>

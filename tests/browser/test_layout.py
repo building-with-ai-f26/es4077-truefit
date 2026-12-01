@@ -15,9 +15,3 @@ def test_phone_has_no_sideways_scroll(page, live_url, fake_api):
     tailor(page, live_url, fake_api)
     page.click('[aria-controls="help-copy"]')
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
-
-
-def test_upcoming_step_is_faded(page, live_url):
-    page.goto(live_url)
-    opacity = page.evaluate("getComputedStyle(document.getElementById('step-resume')).opacity")
-    assert float(opacity) < 0.6

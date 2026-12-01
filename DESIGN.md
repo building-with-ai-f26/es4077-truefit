@@ -118,7 +118,7 @@ components:
 
 Every result TrueFit gives is laid out like an exhibit in a consulting deck, the format Stern MBAs read every day. The exhibit's action title states the answer in one sentence. Each row underneath gives one requirement or bullet, a status mark with a word, and the proof: the quoted line, highlighted, with where it came from. Trust comes from the proof being visible, not from emphasis.
 
-The app (`app/static/`) is an Operate surface. A deck-navy top bar holds the wordmark and the two steps as tabs. Below it, the two steps (1 The posting, 2 About you) sit in one centered white column, one open at a time; explanations hide behind ? buttons (Dec 1: the empty first screen felt busy). The results are not a step: "Your results" (Exhibit 1 eligibility, then Exhibit 2 the tailored resume and gaps) appears below on the cool grey ground only once there's a result.
+The app (`app/static/`) is an Operate surface. A deck-navy top bar holds the wordmark and the two steps as tabs. Below it, the two steps (1 The posting, 2 About you) sit in one centered white column, both shown at once; explanations hide behind ? buttons (Dec 1: the empty first screen felt busy). The results are not a step: "Your results" (Exhibit 1 eligibility, then Exhibit 2 the tailored resume and gaps) appears below on the cool grey ground only once there's a result.
 
 The Product Page (`docs/index.html`) is a Read surface in the same system: the navy top bar (wordmark, section links, course line), the pitch as a 36px action title over a 2px navy rule on a Ground band, then one reading column (980px, prose at 70ch) with 36px section titles, 16px subsection titles over a 2px navy rule, hairline tables with caps headers, and the unit economics as a ledger of labelled rows rather than cards.
 
@@ -179,7 +179,7 @@ Restrained: deck navy owns the shell, teal owns the one action per step, highlig
 
 ## Layout
 
-Steps: one centered white panel each, `max-width: 720px`, 28px × 40px padding, 1px rule border, 16px apart; each step's title and its 2px navy rule mark where it starts. The open step shows in full; a step before it shrinks to its title and a one-line Muted summary with a teal Edit link; step 2 shows only its title at 40% opacity until first opened. A **?** (22px teal-outlined circle, 44px tap target, filled teal when open) sits after each field label and after the step-2 button; it opens the explanation in place: 14px Ink text in a white box with a 1px teal border and 4px corners. The results start 32px below on Ground, titled "Your results" (16px step-title style over a 2px navy rule); each exhibit pads 40px × 64px and caps at 980px. Under 900px, panels take the full width less 12px margins with 22px × 20px padding, the results tab shortens to "Results", and exhibit table rows become label + status on one line with the quote below.
+Steps: one centered white panel each, `max-width: 720px`, 28px × 40px padding, 1px rule border, 16px apart; each step's title and its 2px navy rule mark where it starts. A **?** (22px teal-outlined circle, 44px tap target, filled teal when open) sits after each field label and after the step-2 button; it opens the explanation in place: 14px Ink text in a white box with a 1px teal border and 4px corners. The results start 32px below on Ground, titled "Your results" (16px step-title style over a 2px navy rule); each exhibit pads 40px × 64px and caps at 980px. Under 900px, panels take the full width less 12px margins with 22px × 20px padding, the results tab shortens to "Results", and exhibit table rows become label + status on one line with the quote below.
 
 Field groups are 22px apart; an open explanation sits between its label and its field; a primary button sits 24px under the last field.
 
@@ -194,7 +194,7 @@ One authored moment: when an exhibit fills, a highlighter swipe draws across eac
 ## Components
 
 ### Top bar
-Deck Navy, 64px tall, wordmark then two tabs ("1 Posting", "2 About you"). Once there's a result, an unnumbered "✓ Your results" tab follows: it's the outcome, not a third step. The current tab has `aria-current="step"`, full white text, and a 3px highlighter underline; clicking a step tab opens that step.
+Deck Navy, 64px tall, wordmark then two tabs ("1 Posting", "2 About you"). Once there's a result, an unnumbered "✓ Your results" tab follows: it's the outcome, not a third step. The tabs are jump links: clicking one scrolls to that step or to the results. They are 78% white, full white on hover; none is marked current.
 
 ### Skip link
 "Skip to the posting," hidden above the top bar until a keyboard user tabs to it, then shown in Deck Navy on Highlighter at the top left.

@@ -78,7 +78,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .steps a[aria-current="step"] { color: #fff; border-bottom-color: var(--highlight-solid); }
 .steps a:focus-visible { outline: 3px solid var(--highlight-solid); outline-offset: -3px; }
 
-/* ---- Steps: one centered column, one step open at a time (Dec 1) ------- */
+/* ---- Steps: one centered column, both shown at once (Dec 1) ------------ */
 .step {
   max-width: 720px;
   margin: 32px auto 0;
@@ -90,12 +90,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
   scroll-margin-top: 16px;
 }
 .step + .step { margin-top: 16px; }
-.step.upcoming { opacity: 0.4; padding-bottom: 20px; }
-.step .panel-title:focus { outline: none; }
-.step .panel-title:focus-visible { outline: 3px solid var(--highlight-solid); outline-offset: 4px; }
-.step-summary { margin: 4px 0 0; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
-.step-summary .link-button { margin-left: 6px; }
-#next-step, .button-row { margin-top: 24px; }
+.button-row { margin-top: 24px; }
 .button-row { display: flex; align-items: center; gap: 10px; }
 .button-row #tailor { margin-top: 0; }
 
