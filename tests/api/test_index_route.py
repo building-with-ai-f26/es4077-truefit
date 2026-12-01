@@ -80,3 +80,12 @@ def test_results_have_a_map_with_downloads(client):
         assert f'data-export="{kind}"' in html
     assert 'id="results-bar"' not in html and 'id="eligibility-recap"' not in html
     assert "Tap a bullet to see where it came from." in html
+
+
+def test_resume_and_notes_boxes_say_upload_type_or_paste(client):
+    # Dec 1 (student): the boxes should say you can upload, type, or paste.
+    html = page_html(client)
+    for box in ['id="master-resume"', 'id="background-notes"']:
+        tag = html[html.index(box):html.index(">", html.index(box))]
+        for word in ["Paste", "type", "upload"]:
+            assert word.lower() in tag.lower(), (box, word)
