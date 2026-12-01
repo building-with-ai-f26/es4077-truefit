@@ -89,3 +89,15 @@ def test_resume_and_notes_boxes_say_upload_type_or_paste(client):
         tag = html[html.index(box):html.index(">", html.index(box))]
         for word in ["Paste", "type", "upload"]:
             assert word.lower() in tag.lower(), (box, word)
+
+
+def test_sample_posting_is_a_demo_posting(client):
+    # Dec 1 (student, for demos): a buried start date with two dates, a required degree, a fuller gap list,
+    # and nothing that goes out of date (the old sample's application deadline was Dec 1, 2026).
+    js = client.get("/static/app.js").text
+    sample = js[js.index("const SAMPLE_POSTING = `"):js.index("`;", js.index("const SAMPLE_POSTING = `"))]
+    first_line = sample.split("`", 1)[1].splitlines()[0]
+    assert "2027" not in first_line  # the start date isn't in the title
+    assert "August 3, 2027" in sample and "February 2027" in sample
+    assert "MBA required" in sample
+    assert "Nice to have" in sample and "close" not in sample.lower()
