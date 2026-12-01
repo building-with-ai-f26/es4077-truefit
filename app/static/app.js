@@ -99,20 +99,38 @@ let checkedKey = null; // the posting + availability that result belongs to
 const squash = (text) => text.replace(/\s+/g, " ").trim();
 const checkKey = () => [postingInput.value, availabilityInput.value, masterResumeInput.value].map(squash).join("\n");
 
-const SAMPLE_POSTING = `Associate, Corporate Strategy — Summer 2027 Start
-Acme Consumer Brands · New York, NY
+// Demo sample (Dec 1): the start date is buried near the end and has two dates (one before June 2027),
+// the degree is required, and there are 6 required and 4 nice-to-have items for a fuller gap list.
+const SAMPLE_POSTING = `Associate, Pricing & Revenue Strategy
+Acme Consumer Brands · New York, NY (hybrid)
 
-About the role
-Join our Corporate Strategy team to size new markets, build business cases, and present recommendations to the executive team.
+About Acme
+Acme makes snacks and beverages sold in 40,000 stores across North America. Our Strategy & Analytics group partners with brand, sales, and finance leaders to decide where we play and how we win.
 
-Qualifications
-- MBA expected by May 2027
-- 3+ years of experience in consulting, strategy, or finance
-- Strong financial modeling and Excel skills
-- SQL a plus
+What you'll do
+- Build pricing and promotion models for our $2B snacks portfolio
+- Size new channels (e-commerce, club, convenience) and write the business case
+- Present recommendations to the leadership team every quarter
+- Work with data engineering to automate weekly revenue reporting
 
-Start date: July 13, 2027
-Applications close December 1, 2026.`;
+What we're looking for
+- MBA required (completed by your start date)
+- 3+ years of experience in consulting, corporate strategy, or FP&A
+- Advanced Excel and financial modeling
+- Hands-on SQL; you'll pull your own data
+- Experience with pricing or revenue management
+- Comfort presenting to senior executives
+
+Nice to have
+- Consumer packaged goods (CPG) or retail experience
+- Tableau or Power BI
+- Python or R
+- Spanish (several of our largest customers are in Mexico)
+
+How the program works
+Associates join as a class and rotate through two teams in their first year. The class starts its two-week onboarding in New York on August 3, 2027; associates who finish their degree early may instead join our off-cycle start in February 2027.
+
+Benefits: medical, dental, 401(k) match, 20 days PTO. Acme is an equal opportunity employer.`;
 
 // Status tone and one plain sentence per verdict; the sentence is the exhibit's action title.
 const VERDICT_DISPLAY = {
