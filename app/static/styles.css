@@ -25,6 +25,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* steps, help text and results hide with the hidden attribute */
 
 body {
   margin: 0;
@@ -76,6 +77,53 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .steps a:hover { color: #fff; }
 .steps a[aria-current="step"] { color: #fff; border-bottom-color: var(--highlight-solid); }
 .steps a:focus-visible { outline: 3px solid var(--highlight-solid); outline-offset: -3px; }
+
+/* ---- Steps: one centered column, one step open at a time (Dec 1) ------- */
+.step {
+  max-width: 720px;
+  margin: 32px auto 0;
+  padding: 28px 40px 32px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow-wrap: break-word;
+  scroll-margin-top: 16px;
+}
+.step + .step { margin-top: 16px; }
+.step.upcoming { opacity: 0.4; padding-bottom: 20px; }
+.step .panel-title:focus { outline: none; }
+.step .panel-title:focus-visible { outline: 3px solid var(--highlight-solid); outline-offset: 4px; }
+.step-summary { margin: 4px 0 0; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+.step-summary .link-button { margin-left: 6px; }
+#next-step, .button-row { margin-top: 24px; }
+.button-row { display: flex; align-items: center; gap: 10px; }
+.button-row #tailor { margin-top: 0; }
+
+/* ? buttons and the explanations they open */
+.label-help { display: inline-flex; align-items: baseline; gap: 8px; }
+.label-help label { margin-bottom: 6px; }
+.help-toggle {
+  width: 22px; height: 22px; padding: 0; flex: none;
+  border: 1.5px solid var(--teal); border-radius: 50%;
+  background: #fff; color: var(--teal);
+  font: 700 13px/1 var(--display); cursor: pointer;
+  position: relative;
+}
+.help-toggle::after { content: ""; position: absolute; inset: -11px; } /* a 44px tap target */
+.help-toggle[aria-expanded="true"] { background: var(--teal); color: #fff; }
+.help-toggle:focus-visible { outline: 3px solid var(--highlight-solid); outline-offset: 2px; }
+.help {
+  margin: 0 0 10px; padding: 10px 14px;
+  background: #fff; border: 1px solid var(--teal); border-radius: 4px;
+  font-size: 14px; color: var(--ink);
+}
+
+/* The results: not a step. Full width, eligibility then the tailored resume. */
+.results { margin-top: 32px; border-top: 1px solid var(--rule); background: var(--ground); scroll-margin-top: 0; }
+.results-title { margin: 0 64px; padding: 12px 0 0; border-top: 2px solid var(--navy); font: 700 16px/1.4 var(--display); color: var(--navy); }
+.results { padding-top: 32px; }
+.results-title:focus { outline: none; }
+.result-tab { gap: 6px !important; }
 
 /* ---- Bands: inputs on the left, the exhibit on the right ---------------- */
 .band {
@@ -390,6 +438,10 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
   .band { grid-template-columns: minmax(0, 1fr); }
   .inputs { border-right: none; border-bottom: 1px solid var(--rule); padding: 28px 20px 32px; }
   .exhibit { padding: 28px 20px 36px; }
+  .step { margin: 16px 12px 0; padding: 22px 20px 24px; }
+  .results-title { margin: 0 20px; }
+  .results { padding-top: 24px; }
+  .copy-row .label-help { width: 100%; }
   .action-title { font-size: 28px; }
   .error { margin: 16px 20px 0; }
   .exhibit-table thead { display: none; }
@@ -401,7 +453,6 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
   .exhibit-table td:last-child { margin-top: 8px; }
   .bullet { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .copy-row { flex-wrap: wrap; }
-  .copy-row label { width: 100%; }
   /* Word and PDF side by side, then Copy across the full width (same order as on desktop) */
   .copy-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .copy-actions .secondary { justify-content: center; }

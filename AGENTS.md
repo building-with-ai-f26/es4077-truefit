@@ -16,6 +16,7 @@
 - **Install dependencies:** `cp .env.example .env` (add your key and model), then `uv sync`
 - **Run locally:** `uv run uvicorn app.main:app --reload` → http://localhost:8000
 - **Run deterministic tests:** `uv run pytest` (unit + API tests; no API key, no cost)
+- **Run browser tests:** `uv run pytest tests/browser` (headless Chromium clicks through the page; the API is answered from saved Build 4 results and PostHog is blocked, so no cost and no events sent)
 - **Run model evals:** `uv run python tests/eval/run_eval.py --suite start_date` (add `--cases 13 16` to run only some cases)
 - **Run the Build 4 scorecard:** `uv run python tests/eval/run_eval.py --suite build4 --label before` (or `--label after`; always all 10 cases; writes `tests/eval/results/build4/<label>/`)
   (real model calls — costs money; ask before running)
@@ -43,7 +44,7 @@
 - `app/static/` — Plain HTML/CSS/JS frontend (`index.html`, `styles.css`, `app.js`, `posthog.js`).
 - `docs/index.html` — Public Product Page, living PRD, and weekly build log (GitHub Pages from `main` → `/docs`).
 - `specs/001-start-date-truthful-resume/` — Feature spec, plan, data model, and tasks.
-- `tests/unit/`, `tests/api/` — Deterministic tests (`uv run pytest`). `tests/eval/` — real-model eval cases (cost money).
+- `tests/unit/`, `tests/api/` — Deterministic tests (`uv run pytest`). `tests/browser/` — the page in a headless browser with the API faked (`uv run pytest tests/browser`). `tests/eval/` — real-model eval cases (cost money).
 
 ## 4. Non-Negotiable Engineering Rules
 1. **Plan before coding:** Before touching multiple files, propose a brief plan and wait for approval.

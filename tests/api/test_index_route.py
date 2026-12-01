@@ -26,3 +26,30 @@ def test_replays_never_record_words(client):
     assert "maskTextSelector: '*'" in js
     assert "maskAllInputs: true" in js
     assert "mask_all_text: true" in js
+
+
+# Step-by-step layout (Dec 1): two steps, explanations behind ? buttons, nothing about results before a result.
+def page_html(client):
+    return client.get("/").text
+
+
+def test_start_date_lives_in_about_you(client):
+    html = page_html(client)
+    assert html.index('id="availability"') > html.index('id="step-resume"')
+    assert "When can you start?" in html and "About you" in html
+
+
+def test_every_explanation_is_behind_a_help_button(client):
+    html = page_html(client)
+    for field in ["posting", "start-date", "master-resume", "notes", "button", "copy"]:
+        assert f'aria-controls="help-{field}"' in html
+        assert f'<p id="help-{field}" class="help" hidden>' in html
+    assert 'class="hint">Leave blank for June 2027' not in html  # no longer shown under the box
+
+
+def test_nothing_about_results_before_a_result(client):
+    html = page_html(client)
+    assert "exhibit-table ghost" not in html
+    assert '<section id="step-results" class="results" aria-labelledby="results-title" hidden>' in html
+    assert 'id="tab-results"' in html
+    assert html.index('id="exhibit-1"') > html.index('id="step-results"')

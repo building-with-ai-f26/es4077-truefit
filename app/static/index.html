@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" />
-  <link rel="stylesheet" href="/static/styles.css?v=16" />
+  <link rel="stylesheet" href="/static/styles.css?v=17" />
   <!-- Filled from .env by the "/" route in app/main.py -->
   <meta name="posthog-token" content="{{POSTHOG_PROJECT_TOKEN}}" />
   <meta name="posthog-host" content="{{POSTHOG_HOST}}" />
@@ -19,29 +19,28 @@
   <header class="topbar">
     <h1 class="brand">TrueFit</h1>
     <nav class="steps" aria-label="Steps">
-      <a href="#step-posting" aria-current="step"><b>1</b> Eligibility</a>
-      <a href="#step-resume"><b>2</b> <span class="full">Your experience</span><span class="short">Experience</span></a>
-      <a href="#step-results"><b>3</b> <span class="full">Tailored resume</span><span class="short">Resume</span></a>
+      <a href="#step-posting" data-step="posting" aria-current="step"><b>1</b> Posting</a>
+      <a href="#step-resume" data-step="about_you"><b>2</b> About you</a>
+      <a id="tab-results" class="result-tab" href="#step-results" hidden>✓ <span class="full">Your results</span><span class="short">Results</span></a>
     </nav>
   </header>
 
   <main>
     <div id="error" class="error" role="alert" hidden></div>
 
-    <!-- 1. Availability + posting, with the start-date exhibit beside it -->
-    <div class="band">
-      <section id="step-posting" class="inputs" aria-labelledby="posting-heading">
-        <h2 id="posting-heading" class="panel-title"><span class="step-no">1</span>The posting</h2>
-
-        <label for="availability">Available starting</label>
-        <input id="availability" type="text" autocomplete="off"
-               placeholder="June 2027 (or ASAP, Flexible)" />
-        <p class="hint">Leave blank for June 2027. Any start date in or after your month counts as in window. You can also type another month like "August 2027", or "ASAP" or "Flexible".</p>
-
+    <!-- Two steps, one open at a time (Dec 1). Explanations sit behind ? buttons. -->
+    <section id="step-posting" class="step" aria-labelledby="posting-heading">
+      <h2 id="posting-heading" class="panel-title" tabindex="-1"><span class="step-no">1</span>The posting</h2>
+      <p id="posting-summary" class="step-summary" hidden><span class="summary-text"></span> <button class="link-button" type="button" data-edit="posting">Edit</button></p>
+      <div class="step-body">
         <div class="label-row">
-          <label for="posting">Job posting</label>
+          <span class="label-help">
+            <label for="posting">Job posting</label>
+            <button class="help-toggle" type="button" aria-expanded="false" aria-controls="help-posting" data-field="posting" aria-label="About the job posting">?</button>
+          </span>
           <button id="sample-posting" class="link-button quiet" type="button">Try a sample posting</button>
         </div>
+        <p id="help-posting" class="help" hidden>Every result shows the exact line it came from, so you can check it in seconds.</p>
         <div id="posting-link-status" class="file-row" hidden>
           <span class="file-name"></span>
           <button id="posting-link-edit" class="link-button" type="button">Edit text</button>
@@ -50,39 +49,34 @@
         <textarea id="posting" rows="10" placeholder="Paste the job posting text, or a link to it"></textarea>
         <p id="posting-link-error" class="file-error" role="alert" hidden></p>
 
-        <p class="hint next-step">Next, add your experience in step 2. One button checks your eligibility and tailors your resume.</p>
-      </section>
+        <button id="next-step" class="primary" type="button">Next: about you →</button>
+      </div>
+    </section>
 
-      <section id="exhibit-1" class="exhibit" aria-labelledby="exhibit-1-title" aria-live="polite">
-        <p class="exhibit-no">Exhibit 1 · Eligibility</p>
-        <div id="start-date-result">
-          <h3 id="exhibit-1-title" class="action-title empty">Your eligibility check appears here.</h3>
-          <p class="exhibit-sub">Paste a posting, add your experience, and choose Check eligibility &amp; tailor. Every result shows the exact line it came from, so you can check it in seconds.</p>
-          <table class="exhibit-table ghost">
-            <thead><tr><th scope="col">Requirement</th><th scope="col">Status</th><th scope="col">What the posting says</th></tr></thead>
-            <tbody>
-              <tr><td class="req">Start date</td><td class="status none">Not checked yet</td><td><span class="ghost-bar"></span><span class="source">The quoted line from the posting goes here</span></td></tr>
-              <tr><td class="req">Degree</td><td class="status none">Not checked yet</td><td><span class="ghost-bar"></span></td></tr>
-              <tr><td class="req">Years of experience</td><td class="status none">Not checked yet</td><td><span class="ghost-bar"></span></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-
-    <!-- 2. Master resume + background notes, with the tailored resume beside it -->
-    <div class="band">
-      <section id="step-resume" class="inputs" aria-labelledby="resume-heading">
-        <h2 id="resume-heading" class="panel-title"><span class="step-no">2</span>Your experience</h2>
+    <section id="step-resume" class="step upcoming" aria-labelledby="resume-heading">
+      <h2 id="resume-heading" class="panel-title" tabindex="-1"><span class="step-no">2</span>About you</h2>
+      <p id="about-summary" class="step-summary" hidden><span class="summary-text"></span> <button class="link-button" type="button" data-edit="about_you">Edit</button></p>
+      <div class="step-body" hidden>
+        <span class="label-help">
+          <label for="availability">When can you start?</label>
+          <button class="help-toggle" type="button" aria-expanded="false" aria-controls="help-start-date" data-field="start-date" aria-label="About your start date">?</button>
+        </span>
+        <p id="help-start-date" class="help" hidden>Leave blank for June 2027. Any start date in or after your month counts as in window. You can also type another month like "August 2027", or "ASAP" or "Flexible".</p>
+        <input id="availability" type="text" autocomplete="off"
+               placeholder="June 2027 (or ASAP, Flexible)" />
 
         <div class="label-row">
-          <label for="master-resume">Master resume</label>
+          <span class="label-help">
+            <label for="master-resume">Master resume</label>
+            <button class="help-toggle" type="button" aria-expanded="false" aria-controls="help-master-resume" data-field="master-resume" aria-label="About your master resume">?</button>
+          </span>
           <span class="file-pick">
             <button id="resume-file-button" class="link-button" type="button">Choose Word file</button>
             <span class="hint">or paste</span>
           </span>
           <input id="resume-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
         </div>
+        <p id="help-master-resume" class="help" hidden>TrueFit only rewords and reorders what's in your resume, and never invents.</p>
         <p id="resume-file-error" class="file-error" role="alert" hidden></p>
         <div id="resume-file-status" class="file-row" hidden>
           <span class="file-name"></span>
@@ -92,14 +86,17 @@
         <textarea id="master-resume" rows="10" placeholder="Paste your full resume: every role, school, and bullet you might use"></textarea>
 
         <div class="label-row">
-          <label for="background-notes">More about your experience <span class="optional">(optional)</span></label>
+          <span class="label-help">
+            <label for="background-notes">More about your experience <span class="optional">(optional)</span></label>
+            <button class="help-toggle" type="button" aria-expanded="false" aria-controls="help-notes" data-field="notes" aria-label="About more about your experience">?</button>
+          </span>
           <button id="notes-file-button" class="link-button" type="button">Add Word file</button>
           <input id="notes-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden />
         </div>
+        <p id="help-notes" class="help" hidden>TrueFit uses what you say you <em>did</em> here (actions, results, skills you used) to write bullets, along with your resume and nothing else. Goals and things you hope to learn are never turned into claims.</p>
         <p id="notes-file-error" class="file-error" role="alert" hidden></p>
         <textarea id="background-notes" rows="5" placeholder="Type or paste anything that describes your past work: notes, past cover letters, behavioral (STAR) stories, application essays."></textarea>
         <ul id="note-files" class="file-list"></ul>
-        <p class="hint">TrueFit uses what you say you <em>did</em> here (actions, results, skills you used) to write bullets, along with your resume and nothing else. Goals and things you hope to learn are never turned into claims.</p>
 
         <div class="save-row">
           <button id="save-profile" class="link-button" type="button">Save on this device</button>
@@ -110,15 +107,27 @@
           </span>
         </div>
 
-        <button id="tailor" class="primary" type="button">Check eligibility &amp; tailor</button>
-        <p class="hint">Checks the posting in step 1 against your availability, then tailors your resume to it. Takes about a minute.</p>
+        <div class="button-row">
+          <button id="tailor" class="primary" type="button">Check eligibility &amp; tailor</button>
+          <button class="help-toggle" type="button" aria-expanded="false" aria-controls="help-button" data-field="button" aria-label="About Check eligibility and tailor">?</button>
+        </div>
+        <p id="help-button" class="help" hidden>Checks the posting in step 1 against your availability, then tailors your resume to it. Takes about a minute.</p>
+      </div>
+    </section>
+
+    <!-- The results: not a step. Hidden until the check returns. -->
+    <section id="step-results" class="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title" class="results-title" tabindex="-1">Your results</h2>
+
+      <section id="exhibit-1" class="exhibit" aria-labelledby="exhibit-1-title" aria-live="polite">
+        <p class="exhibit-no">Exhibit 1 · Eligibility</p>
+        <div id="start-date-result"></div>
       </section>
 
-      <!-- 3. Results -->
-      <section id="step-results" class="exhibit" aria-labelledby="results-heading">
+      <section id="exhibit-2" class="exhibit" aria-labelledby="results-heading" hidden>
         <p class="exhibit-no">Exhibit 2 · Tailored resume</p>
         <p id="eligibility-recap" class="eligibility-recap" hidden></p>
-        <h3 id="results-heading" class="action-title empty">Your tailored resume appears here.</h3>
+        <h3 id="results-heading" class="action-title">Your tailored resume</h3>
         <p id="tailor-summary" class="exhibit-sub" aria-live="polite">Every bullet shows the lines it came from. <strong>Unverified</strong> bullets couldn't be traced and are left out unless you put them back.</p>
         <!-- Stays at the top while scrolling the results: jump to what needs a decision -->
         <nav id="results-bar" class="results-bar" aria-label="Jump within the tailored resume" hidden>
@@ -138,20 +147,24 @@
 
         <div id="copy-block" hidden>
           <div class="label-row copy-row">
-            <label for="plain-text">Copy-ready resume</label>
+            <span class="label-help">
+              <label for="plain-text">Copy-ready resume</label>
+              <button class="help-toggle" type="button" aria-expanded="false" aria-controls="help-copy" data-field="copy" aria-label="About the copy-ready resume">?</button>
+            </span>
             <div class="copy-actions">
               <button id="download-docx" class="secondary" type="button">Download Word</button>
               <button id="download-pdf" class="secondary" type="button">Download PDF</button>
               <button id="copy-resume" class="primary" type="button">Copy</button>
             </div>
           </div>
+          <p id="help-copy" class="help" hidden>Plain text for Workday or iCIMS: only the bullets you've kept. Download Word or PDF gives the same bullets as a one-page file.</p>
           <textarea id="plain-text" class="collapsed" rows="14" readonly></textarea>
-          <p id="copy-status" class="hint" aria-live="polite">Plain text for Workday or iCIMS: only the bullets you've kept. Download Word or PDF gives the same bullets as a one-page file.</p>
+          <p id="copy-status" class="hint" aria-live="polite"></p>
         </div>
       </section>
-    </div>
+    </section>
   </main>
 
-  <script src="/static/app.js?v=15"></script>
+  <script src="/static/app.js?v=16"></script>
 </body>
 </html>
