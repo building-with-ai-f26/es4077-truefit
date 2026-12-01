@@ -73,3 +73,10 @@ def test_phone_open_bullet_has_no_sideways_scroll(page, live_url, fake_api):
     run(page, live_url, fake_api)
     page.locator("#tailored-resume .bullet-toggle").first.click()
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+
+def test_step_titles_have_no_rule_above(page, live_url):
+    # Dec 1 (student): remove the black lines above "The posting" and "About you".
+    page.goto(live_url)
+    for heading in ["#posting-heading", "#resume-heading"]:
+        assert page.evaluate(f"getComputedStyle(document.querySelector('{heading}')).borderTopWidth") == "0px"

@@ -118,6 +118,7 @@ input[type="checkbox"] { accent-color: var(--teal); }
   scroll-margin-top: 16px;
 }
 .step + .step { margin-top: 16px; }
+.step .panel-title { border-top: 0; padding-top: 0; } /* the white panel already marks each step (Dec 1) */
 .button-row { margin-top: 24px; }
 .button-row { display: flex; align-items: center; gap: 10px; }
 .button-row #tailor { margin-top: 0; }
