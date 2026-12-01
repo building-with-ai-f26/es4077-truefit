@@ -734,6 +734,7 @@ function headerRows(entry, linesById) {
 
 function renderTailored(fresh = false) {
   tailoredBox.replaceChildren();
+  bulletSeq = 0;
   tailoredBox.classList.toggle("fresh", fresh);
   const [name, details] = contactRows(tailorState.linesById);
   if (name) tailoredBox.append(el("div", { class: "resume-contact" },
@@ -785,49 +786,58 @@ function renderTailored(fresh = false) {
   updateMap();
 }
 
+// Compact bullets (Dec 1): the text and a small source tag. Tapping opens the details right under the
+// bullet (where it came from, Remove / Put back, Edit), so the resume fits on screen and your eyes stay put.
+let bulletSeq = 0; // numbers each bullet's details region; renderTailored resets it
+
 function renderBullet(bullet, entry) {
   const traced = bullet.status === "traced";
+  const id = `bullet-details-${++bulletSeq}`;
   // Only bullets the student removed are crossed out; unverified ones stay readable while left out.
-  const item = el("li", { class: `bullet ${bullet.status}${bullet.removed ? " removed" : ""}` });
-  const body = el("div", { class: "bullet-body" }, el("span", { class: "bullet-text" }, bullet.text));
-  item.append(statusCell("span", traced ? "good" : "warn", traced ? "Traced" : "Unverified"), body);
-  if (!traced && bullet.flag_reason) {
-    body.append(el("p", { class: "flag-reason" }, bullet.included || bullet.removed ? bullet.flag_reason : `Left out of your resume. ${bullet.flag_reason.replace(/\.$/, "")}.`));
-  }
+  const item = el("li", { class: `bullet ${bullet.status}${bullet.removed ? " removed" : ""}${bullet.open ? " open" : ""}` });
+  const tag = traced ? (bullet.source_line_ids || []).join(", ") : "Unverified";
+  const toggle = el("button", { class: "bullet-toggle", type: "button", "aria-expanded": String(Boolean(bullet.open)), "aria-controls": id },
+    el("span", { class: "bullet-text" }, bullet.text), " ", el("span", { class: "source-tag" }, tag));
+  toggle.addEventListener("click", () => {
+    bullet.open = !bullet.open;
+    if (bullet.open) track("bullet_opened", { status: bullet.status });
+    rerenderKeepingFocus(id);
+  });
 
-  // Sources double a bullet's height, so traced bullets hide them behind "Show source";
-  // unverified bullets always show them, since that's what the student needs to judge.
-  const showSources = !traced || bullet.showSources;
+  const details = el("div", { class: "bullet-details", id });
+  details.hidden = !bullet.open;
+  if (!traced && bullet.flag_reason) {
+    details.append(el("p", { class: "flag-reason" }, bullet.included || bullet.removed ? bullet.flag_reason : `Left out of your resume. ${bullet.flag_reason.replace(/\.$/, "")}.`));
+  }
   const sources = el("div", { class: "sources" });
-  for (const id of showSources ? bullet.source_line_ids : []) {
-    const line = tailorState.linesById.get(id);
+  for (const lineId of bullet.source_line_ids || []) {
+    const line = tailorState.linesById.get(lineId);
     if (line) sources.append(el("p", { class: "quote" }, `${line.source === "notes" ? "From your writing" : "From your resume"}: “${line.text.replace(/^(?:-(?!\d)|[*•●▪◦·–—])\s*/, "")}”`));
   }
-  body.append(sources);
+  details.append(sources);
 
   // Remove crosses a bullet out and leaves it out; Put back restores it. Unverified bullets start left out
   // without being crossed out, and a put-back unverified bullet stays marked Unverified (FR-012c).
   const controls = el("div", { class: "bullet-controls" });
-  const toggle = el("button", { class: "link-button", type: "button" }, bullet.included ? "Remove" : "Put back");
-  toggle.addEventListener("click", () => {
+  const keep = el("button", { class: "link-button", type: "button" }, bullet.included ? "Remove" : "Put back");
+  keep.addEventListener("click", () => {
     bullet.included = !bullet.included;
     bullet.removed = !bullet.included; // pressing Remove crosses it out; Put back clears that
     track(bullet.included ? "bullet_put_back" : "bullet_removed", { status: bullet.status });
-    renderTailored();
+    rerenderKeepingFocus(id);
   });
   const edit = el("button", { class: "link-button", type: "button" }, "Edit");
   edit.addEventListener("click", () => startEdit(item, bullet, entry));
-  controls.append(toggle, edit);
-  if (traced) {
-    const source = el("button", { class: "link-button", type: "button" }, bullet.showSources ? "Hide source" : "Show source");
-    source.addEventListener("click", () => {
-      bullet.showSources = !bullet.showSources;
-      renderTailored();
-    });
-    controls.append(source);
-  }
-  body.append(controls);
+  controls.append(keep, edit);
+  details.append(controls);
+  item.append(toggle, details);
   return item;
+}
+
+// Re-rendering rebuilds the list; put keyboard focus back on the same bullet.
+function rerenderKeepingFocus(detailsId) {
+  renderTailored();
+  document.querySelector(`[aria-controls="${detailsId}"]`)?.focus();
 }
 
 // ---- Gap list (User Story 3): Required and Preferred, each quoted from the posting ----------------
@@ -883,8 +893,10 @@ function startEdit(item, bullet, entry) {
   box.value = bullet.text;
   const save = el("button", { class: "link-button", type: "button" }, "Save and re-check");
   const cancel = el("button", { class: "link-button", type: "button" }, "Cancel");
-  item.querySelector(".bullet-text").replaceWith(box);
+  // The edit box opens in the bullet's details (a text box can't sit inside the bullet's button).
+  item.querySelector(".bullet-details").hidden = false;
   item.querySelector(".bullet-controls").replaceChildren(save, cancel);
+  item.querySelector(".bullet-controls").before(box);
   box.focus();
   cancel.addEventListener("click", renderTailored);
   save.addEventListener("click", async () => {
@@ -902,7 +914,7 @@ function startEdit(item, bullet, entry) {
         background_notes: tailorState.request.background_notes,
       });
       Object.assign(bullet, { text, edited: true, status: check.status, flag_reason: check.flag_reason,
-                              source_line_ids: check.source_line_ids }); // included is unchanged (FR-012b)
+                              source_line_ids: check.source_line_ids, open: true }); // included is unchanged (FR-012b)
       track("bullet_edited", { status: check.status });
       renderTailored();
     } catch (_) {

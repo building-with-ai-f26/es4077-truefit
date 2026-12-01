@@ -68,3 +68,73 @@ def test_map_lists_only_eligibility_when_tailoring_fails(page, live_url, fake_ap
 def test_recap_line_is_gone(page, live_url, fake_api):
     run(page, live_url, fake_api)
     assert page.locator("text=See the eligibility check").count() == 0
+
+
+def first_bullet(page):
+    return page.locator("#tailored-resume .bullet").first
+
+
+def test_bullets_start_compact(page, live_url, fake_api):
+    run(page, live_url, fake_api)
+    b = first_bullet(page)
+    assert b.locator(".source-tag").inner_text().startswith(("L", "N"))
+    assert not b.locator(".bullet-details").is_visible()
+
+
+def test_tap_opens_source_and_controls_in_place(page, live_url, fake_api, events):
+    run(page, live_url, fake_api)
+    b = first_bullet(page)
+    b.locator(".bullet-toggle").click()
+    assert b.locator(".bullet-details").is_visible()
+    assert "From your resume" in b.locator(".bullet-details").inner_text()
+    assert b.locator("text=Edit").is_visible() and b.locator("text=Remove").is_visible()
+    assert b.locator(".bullet-toggle").get_attribute("aria-expanded") == "true"
+    assert ("bullet_opened", {"status": "traced"}) in events(page)
+    b.locator(".bullet-toggle").click()
+    assert not b.locator(".bullet-details").is_visible()
+
+
+def test_unverified_bullet_is_marked_while_closed(page, live_url, fake_api):
+    run(page, live_url, fake_api, flag=1)
+    b = page.locator(".bullet.flagged")
+    assert b.locator(".source-tag").inner_text() == "Unverified"
+    assert not b.locator(".bullet-details").is_visible()
+
+
+def test_remove_still_works(page, live_url, fake_api):
+    run(page, live_url, fake_api)
+    first_bullet(page).locator(".bullet-toggle").click()
+    first_bullet(page).locator("text=Remove").click()
+    assert "removed" in first_bullet(page).get_attribute("class")
+
+
+def test_only_unverified_stays_usable_after_put_back(page, live_url, fake_api):
+    run(page, live_url, fake_api, flag=1)
+    page.check("#map-only-unverified")
+    page.locator(".bullet.flagged .bullet-toggle").click()
+    page.locator(".bullet.flagged >> text=Put back").click()
+    # a put-back bullet stays Unverified (FR-012c), so the filter stays on and the bullet stays listed
+    assert page.locator(".bullet.flagged").count() == 1 and page.is_checked("#map-only-unverified")
+
+
+def edit_first(page, text):
+    page.route("**/api/verify-bullet", lambda r: r.fulfill(json={"status": "traced", "flag_reason": None, "source_line_ids": ["L5"]}))
+    first_bullet(page).locator(".bullet-toggle").click()
+    first_bullet(page).locator("text=Edit").click()
+    page.fill(".bullet-edit", text)
+    page.click("text=Save and re-check")
+
+
+def test_edit_keeps_the_bullet_open(page, live_url, fake_api):
+    run(page, live_url, fake_api)
+    edit_first(page, "Ran customer discovery with 40+ enterprise customers")
+    page.wait_for_function("document.querySelector('#tailored-resume .bullet .bullet-text').textContent.startsWith('Ran customer discovery')")
+    assert first_bullet(page).locator(".bullet-details").is_visible()
+
+
+def test_only_unverified_resets_when_none_left(page, live_url, fake_api):
+    run(page, live_url, fake_api, flag=1)
+    page.check("#map-only-unverified")
+    edit_first(page, "Ran customer discovery with 40+ enterprise customers")
+    page.wait_for_function("!document.querySelector('#map-only-unverified').checked")
+    assert "to check" not in page.inner_text("[data-section=resume]")
