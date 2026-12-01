@@ -199,6 +199,12 @@ async def index():
     return HTMLResponse(page)
 
 
+@app.api_route("/health", methods=["GET", "HEAD"], include_in_schema=False)
+async def health():
+    """For an uptime checker: says the app is running. No AI call, no settings, nothing about visitors."""
+    return {"status": "ok"}
+
+
 class StartDateRequest(BaseModel):
     posting: str
     availability_text: str | None = None
