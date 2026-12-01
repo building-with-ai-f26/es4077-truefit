@@ -173,16 +173,46 @@ function showResults() {
   resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// ? buttons: each opens its explanation in place (not a hover tip, so it works on phones). Only opening is tracked.
+// ? buttons: each opens its explanation in place (not a hover-only tip, so it works on phones). On a
+// desktop, resting the pointer on a ? also shows it (student, Dec 1) and moving away hides it again;
+// clicking keeps it open. Only opening is tracked, with how it was opened.
+function setHelp(button, open, via) {
+  const help = document.getElementById(button.getAttribute("aria-controls"));
+  help.hidden = !open;
+  if (open) track("help_opened", { field: button.dataset.field.replace(/-/g, "_"), via });
+}
+
 document.addEventListener("click", (event) => {
   const button = event.target.closest(".help-toggle");
   if (!button) return;
-  const help = document.getElementById(button.getAttribute("aria-controls"));
+  clearTimeout(button.hoverTimer);
+  if (button.dataset.hovering) { // shown by hover: a click keeps it open
+    delete button.dataset.hovering;
+    button.setAttribute("aria-expanded", "true");
+    return;
+  }
   const open = button.getAttribute("aria-expanded") !== "true";
   button.setAttribute("aria-expanded", String(open));
-  help.hidden = !open;
-  if (open) track("help_opened", { field: button.dataset.field.replace(/-/g, "_") });
+  setHelp(button, open, "click");
 });
+
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  for (const button of document.querySelectorAll(".help-toggle")) {
+    button.addEventListener("mouseenter", () => {
+      if (button.getAttribute("aria-expanded") === "true") return;
+      button.hoverTimer = setTimeout(() => { // a short pause, so passing over a ? doesn't flash it open
+        button.dataset.hovering = "1";
+        setHelp(button, true, "hover");
+      }, 150);
+    });
+    button.addEventListener("mouseleave", () => {
+      clearTimeout(button.hoverTimer);
+      if (!button.dataset.hovering) return;
+      delete button.dataset.hovering;
+      document.getElementById(button.getAttribute("aria-controls")).hidden = true;
+    });
+  }
+}
 
 // Eligibility first, so tailoring always uses a posting that was checked (FR-008). Returns false when the
 // check couldn't run or says this isn't a job posting; its message is already showing.

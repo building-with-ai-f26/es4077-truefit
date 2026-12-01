@@ -68,3 +68,12 @@ def test_page_says_what_you_will_get(client):
     for line in ["Can you apply?", "A tailored one-page resume", "What you're missing"]:
         assert line in html
     assert html.index('id="what-you-get"') < html.index('id="step-posting"')  # first on a phone
+
+
+def test_resume_and_notes_boxes_say_upload_type_or_paste(client):
+    # Dec 1 (student): the boxes should say you can upload, type, or paste.
+    html = page_html(client)
+    for box in ['id="master-resume"', 'id="background-notes"']:
+        tag = html[html.index(box):html.index(">", html.index(box))]
+        for word in ["Paste", "type", "upload"]:
+            assert word.lower() in tag.lower(), (box, word)
