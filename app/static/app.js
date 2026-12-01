@@ -165,7 +165,7 @@ function summaryText(step) {
   if (step === "posting") {
     const first = postingInput.value.split("\n").map((line) => line.trim()).find(Boolean);
     if (!first) return "No posting yet";
-    return first.length > 60 ? `${first.slice(0, 59)}…` : first;
+    return first.length > 60 ? `${first.slice(0, 59).trimEnd()}…` : first;
   }
   const start = availabilityInput.value.trim() || "June 2027";
   const resume = !masterResumeInput.value.trim() ? "No resume yet"
