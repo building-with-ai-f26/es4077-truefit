@@ -94,3 +94,44 @@ def test_link_survives_next(page, live_url):
     page.click(".steps a[data-step=posting]")
     page.wait_for_selector("#posting-link-status:not([hidden])")
     assert "Read from boards.greenhouse.io" in page.inner_text("#posting-link-status")
+
+
+# Final review fixes (Dec 1)
+def test_unreadable_link_reopens_step_one(page, live_url, events):
+    page.route("**/api/posting-link", lambda r: r.fulfill(status=422, json={
+        "error": {"code": "blocked", "message": "This site doesn't let TrueFit read its postings."}}))
+    page.goto(live_url)
+    page.fill("#posting", "https://www.linkedin.com/jobs/view/1")
+    page.click("#next-step")
+    page.fill("#master-resume", RESUME)
+    page.click("#tailor")
+    page.wait_for_selector("#posting-link-error:not([hidden])")
+    assert page.is_visible("#posting") and page.is_visible("#posting-link-error")
+    assert ("step_opened", {"step": "posting", "via": "error"}) in events(page)
+
+
+def test_focus_moves_to_results(page, live_url, fake_api):
+    tailor(page, live_url, fake_api)
+    assert page.evaluate("document.activeElement.id") == "results-title"
+
+
+def test_summary_shows_the_job_once_the_link_is_read(page, live_url):
+    page.route("**/api/posting-link", lambda r: r.fulfill(json={
+        "text": POSTING, "lines": 12, "site": "greenhouse", "host": "boards.greenhouse.io"}))
+    page.goto(live_url)
+    page.fill("#posting", "https://boards.greenhouse.io/acme/jobs/1")
+    page.click("#next-step")
+    page.wait_for_function("document.querySelector('#posting-summary').innerText.includes('Associate Product Manager')")
+
+
+def test_failed_rerun_hides_the_old_resume(page, live_url, fake_api):
+    tailor(page, live_url, fake_api)
+    page.click("#posting-summary >> text=Edit")
+    page.fill("#posting", "Senior Analyst, Fabrikam. " + "z" * 200)
+    page.click("#next-step")
+    page.unroute("**/api/tailor")
+    page.route("**/api/tailor", lambda r: r.fulfill(status=503, json={"error": {"code": "model_unavailable", "message": "Try again."}}))
+    page.click("#tailor")
+    page.wait_for_selector("#error:not([hidden])")
+    assert not page.is_visible("#exhibit-2")
+    assert page.evaluate("document.activeElement.id") == "tailor"

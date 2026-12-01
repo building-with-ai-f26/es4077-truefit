@@ -215,11 +215,15 @@ function revealResults() {
   resultsTab.hidden = false;
 }
 
+let tailoredKey = null; // the posting + availability + resume the tailored resume on screen was made from
+
 function showResults() {
   revealResults();
   document.getElementById("exhibit-2").hidden = false;
+  tailoredKey = checkKey();
   for (const step of Object.keys(STEPS)) showSummary(step);
   markTab("results");
+  document.getElementById("results-title").focus({ preventScroll: true }); // keyboard and screen readers land on the results
   resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -253,7 +257,11 @@ for (const button of document.querySelectorAll("[data-edit]")) {
 async function checkEligibility() {
   if (linksIn(postingInput.value)) {
     await readPostingLink(); // a link still in the box is read first; the check uses the posting text
-    if (linksIn(postingInput.value)) return false; // the link couldn't be read; its message is showing
+    if (linksIn(postingInput.value)) { // the link couldn't be read: reopen step 1, where its message shows
+      openStep("posting", "error");
+      postingInput.focus();
+      return false;
+    }
   }
   if (lastStartDate && checkedKey === checkKey()) return true;
   try {
@@ -435,6 +443,7 @@ async function fetchPostingLink(url) {
     postingLinkName.textContent = `✓ Read from ${data.host} · ${data.lines} ${data.lines === 1 ? "line" : "lines"}`;
     postingLinkName.dataset.host = data.host;
     postingLinkEdit.hidden = false;
+    if (!STEPS.posting.summary.hidden) showSummary("posting"); // step 1 closed while reading: show the job, not the link
     track("posting_link_read", { site: data.site, lines: data.lines });
   } catch (err) {
     if (token !== linkToken) return;
@@ -709,6 +718,8 @@ async function checkAndTailor() {
     return;
   }
   clearError();
+  // A resume made for a different posting or resume mustn't sit under the new eligibility check.
+  if (tailoredKey !== null && tailoredKey !== checkKey()) document.getElementById("exhibit-2").hidden = true;
   setBusy("Checking eligibility…"); // before reading a link too, so a double-click can't start two runs
   try {
     if (!(await checkEligibility())) return; // e.g. not a job posting: nothing to tailor to
@@ -716,6 +727,7 @@ async function checkAndTailor() {
     await tailorResume();
   } finally {
     setBusy(null);
+    if (document.activeElement === document.body && !tailorButton.closest("[hidden]")) tailorButton.focus(); // a failed run
   }
 }
 
