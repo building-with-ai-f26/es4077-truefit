@@ -579,7 +579,13 @@
       <div class="log-entry">
         <h3>Build 5 · Ship.installer: Launch Ops, Rollback Check & 2-Min Video (Due Dec 7)</h3>
         <ul>
-          <li><strong>Launch Ops & Safety:</strong> [Verified no exposed keys, set spend cap, tested 2-minute rollback]</li>
+          <li><strong>Launch Ops & Safety:</strong> <em>Rollback check (Dec 1):</em> in Render I rolled the live app back from PR #88 to the deploy before it (#87). The old version was live about 15 seconds after I pressed Rollback (1:45:00 &rarr; 1:45:15 PM), timed from outside by my coding agent checking the live page every 5 seconds; it told the versions apart by their sample postings. I then rolled forward to #88, live again about 40 seconds later (1:46:21 &rarr; 1:47:03 PM), and confirmed Auto-Deploy was still on. Also added a <code>/health</code> address (PR #82) that an uptime checker can ping for free. [Still to do: uptime checker, spend cap through Demo Day, cost per user.]
+            <figure>
+              <img src="images/render-rollback-build5.png" width="1135" height="440" loading="lazy"
+                   alt="Render's deploy list for the TrueFit web service. Newest first: #88 redeployed (trigger Manual, 53.4 s), #87 deployed by Rollback (21.1 s, 'Deployed 3m ago by you'), then the earlier Auto-Deploy rows for #88, #87, #86 and #85, each with a Rollback button." />
+              <figcaption class="meta">The rollback in Render (Dec 1, 2026): #87 back by Rollback, then #88 again. Render's "Duration" is its own deploy time; the live site switched in about 15 seconds.</figcaption>
+            </figure>
+          </li>
           <li><strong>2-Minute Video & Final Polish:</strong> [Link/embed above]</li>
           <li><strong>Cost & time this week:</strong> $[0.00] · [0] hours</li>
         </ul>
