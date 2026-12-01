@@ -5,7 +5,6 @@ def test_tailor_shows_results(page, live_url, fake_api):
     fake_api(page)
     page.goto(live_url)
     page.fill("#posting", "x" * 200)
-    page.click("#next-step")
     page.fill("#master-resume", "y" * 300)
     page.click("#tailor")
     page.wait_for_selector("#tailored-resume li")

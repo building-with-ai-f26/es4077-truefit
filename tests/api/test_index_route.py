@@ -53,3 +53,18 @@ def test_nothing_about_results_before_a_result(client):
     assert '<section id="step-results" class="results" aria-labelledby="results-title" hidden>' in html
     assert 'id="tab-results"' in html
     assert html.index('id="exhibit-1"') > html.index('id="step-results"')
+
+
+def test_no_next_button_or_step_summaries(client):
+    # Dec 1 (revised): both steps show at once, so there's nothing to open, close or summarize.
+    html = page_html(client)
+    assert 'id="next-step"' not in html and 'class="step-summary"' not in html
+
+
+def test_page_says_what_you_will_get(client):
+    # Dec 1: without the empty exhibits, a visitor couldn't see what pressing the button gives them.
+    html = page_html(client)
+    assert '<aside id="what-you-get"' in html
+    for line in ["Can you apply?", "A tailored one-page resume", "What you're missing"]:
+        assert line in html
+    assert html.index('id="what-you-get"') < html.index('id="step-posting"')  # first on a phone
