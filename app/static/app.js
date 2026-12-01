@@ -161,6 +161,7 @@ function revealResults() {
   resultsSection.hidden = false;
   resultsTab.hidden = false;
   document.getElementById("what-you-get").hidden = true; // the real results take its place
+  updateMap();
 }
 
 let tailoredKey = null; // the posting + availability + resume the tailored resume on screen was made from
@@ -169,6 +170,7 @@ function showResults() {
   revealResults();
   document.getElementById("exhibit-2").hidden = false;
   tailoredKey = checkKey();
+  updateMap();
   document.getElementById("results-title").focus({ preventScroll: true }); // keyboard and screen readers land on the results
   resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -647,7 +649,10 @@ async function checkAndTailor() {
   }
   clearError();
   // A resume made for a different posting or resume mustn't sit under the new eligibility check.
-  if (tailoredKey !== null && tailoredKey !== checkKey()) document.getElementById("exhibit-2").hidden = true;
+  if (tailoredKey !== null && tailoredKey !== checkKey()) {
+    document.getElementById("exhibit-2").hidden = true;
+    updateMap();
+  }
   setBusy("Checking eligibility…"); // before reading a link too, so a double-click can't start two runs
   try {
     if (!(await checkEligibility())) return; // e.g. not a job posting: nothing to tailor to
@@ -674,7 +679,6 @@ async function tailorResume() {
       gaps: result.gaps,
     };
     renderTailored(true);
-    renderEligibilityRecap();
     renderGaps(result.gaps);
     copyBlock.hidden = false;
     plainTextBox.classList.add("collapsed"); // a new resume starts as a short preview
@@ -692,18 +696,6 @@ async function tailorResume() {
 }
 
 tailorButton.addEventListener("click", checkAndTailor);
-
-// The page scrolls to the tailored resume when it's ready, so the eligibility result is repeated in one
-// line at its top, with a link back to the full check: a dealbreaker shouldn't scroll out of sight.
-const eligibilityRecap = document.getElementById("eligibility-recap");
-function renderEligibilityRecap() {
-  if (!lastStartDate) return;
-  const tally = eligibilityTally(lastStartDate);
-  const tone = tally.notMet ? "bad" : tally.check ? "warn" : "good";
-  const link = el("a", { href: "#exhibit-1" }, "See the eligibility check");
-  eligibilityRecap.replaceChildren(statusCell("span", tone, `Eligibility: ${eligibilityTitle(tally)} `), link);
-  eligibilityRecap.hidden = false;
-}
 
 function allBullets() {
   return tailorState.sections.flatMap((s) => s.entries.flatMap((e) => e.bullets));
@@ -790,7 +782,7 @@ function renderTailored(fresh = false) {
     ? `${kept} kept in the copy-ready resume. ${flagged} unverified ${flagged === 1 ? "bullet is" : "bullets are"} left out unless you put ${flagged === 1 ? "it" : "them"} back.`
     : `${kept} kept in the copy-ready resume. Each bullet shows the lines it came from.`);
   plainTextBox.value = renderPlainText(tailorState.sections, tailorState.linesById);
-  updateResultsBar();
+  updateMap();
 }
 
 function renderBullet(bullet, entry) {
@@ -1000,33 +992,44 @@ async function downloadResume(kind, label, button) {
   }
 }
 
-// ---- Jump bar: stays on screen while scrolling; jumps to unverified bullets, gaps, and export -------
-
-const resultsBar = document.getElementById("results-bar");
-const jumpUnverified = document.getElementById("jump-unverified");
-const jumpGaps = document.getElementById("jump-gaps");
-const onlyUnverified = document.getElementById("only-unverified");
+// ---- Results map: "you are here", counts, the Only unverified filter, and the downloads (Dec 1) ----
+// It was easy to lose your place in the results. The panel never changes with what you tap: only the
+// highlight and the counts move. On phones it's a bar along the top (styles.css).
+const mapLinks = [...document.querySelectorAll(".map-link")];
+const mapLink = (section) => mapLinks.find((link) => link.dataset.section === section);
+const mapTools = document.querySelector(".map-tools");
+const onlyUnverified = document.getElementById("map-only-unverified");
+const exhibit2 = document.getElementById("exhibit-2");
+const SECTION_TARGETS = { eligibility: "exhibit-1", resume: "tailored-resume", gaps: "gap-block" };
 let jumpIndex = -1;
 
-function updateResultsBar() {
+function setCount(section, text) {
+  mapLink(section).querySelector(".map-count").textContent = text ? ` · ${text}` : "";
+}
+
+function updateMap() {
+  const tailored = Boolean(tailorState) && !exhibit2.hidden;
+  mapLink("resume").hidden = !tailored;
+  mapLink("gaps").hidden = !tailored;
+  mapTools.hidden = !tailored;
+  if (!tailored) return highlightMap();
   const flagged = allBullets().filter((b) => b.status === "flagged").length;
   if (!flagged && tailorState.onlyUnverified) {
     tailorState.onlyUnverified = false; // the last unverified bullet was fixed; show everything again
     renderTailored();
     return;
   }
-  resultsBar.hidden = false;
-  jumpUnverified.textContent = flagged ? `Next unverified (${flagged})` : "No unverified bullets";
-  jumpUnverified.disabled = !flagged;
-  onlyUnverified.disabled = !flagged;
-  onlyUnverified.checked = Boolean(tailorState.onlyUnverified);
+  setCount("resume", flagged ? `${flagged} to check` : "");
   const gaps = tailorState.gaps;
   const rows = gaps && !gaps.none_found ? gapRows(gaps.required).length + gapRows(gaps.preferred).length : 0;
-  jumpGaps.textContent = rows ? `Gaps (${rows})` : "No gaps";
+  setCount("gaps", rows ? String(rows) : "none");
+  onlyUnverified.disabled = !flagged;
+  onlyUnverified.checked = Boolean(tailorState.onlyUnverified);
+  highlightMap();
 }
 
-// Each press moves to the next unverified bullet, opening any folded job that holds one.
-jumpUnverified.addEventListener("click", () => {
+// Each call moves to the next unverified bullet, opening any folded job that holds one.
+function nextUnverified() {
   const folded = tailorState.sections.flatMap((s) => s.entries).filter((e) => e.collapsed && e.bullets.some((b) => b.status === "flagged"));
   if (folded.length) {
     folded.forEach((e) => { e.collapsed = false; });
@@ -1038,9 +1041,47 @@ jumpUnverified.addEventListener("click", () => {
   items.forEach((item) => item.classList.remove("jumped"));
   items[jumpIndex].classList.add("jumped");
   items[jumpIndex].scrollIntoView({ behavior: "smooth", block: "center" });
-});
-jumpGaps.addEventListener("click", () => gapBlock.scrollIntoView({ behavior: "smooth", block: "start" }));
-document.getElementById("jump-export").addEventListener("click", () => copyBlock.scrollIntoView({ behavior: "smooth", block: "start" }));
+}
+
+// "You are here": the last visible part whose top has passed the top fifth of the screen (or, at the very
+// bottom of the page, the last part on screen).
+function highlightMap() {
+  const shown = mapLinks.filter((link) => !link.hidden);
+  const line = window.innerHeight * 0.2;
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  let current = shown[0];
+  for (const link of shown) {
+    const top = document.getElementById(SECTION_TARGETS[link.dataset.section]).getBoundingClientRect().top;
+    if (top <= line || (atBottom && top < window.innerHeight)) current = link;
+  }
+  for (const link of mapLinks) {
+    if (link === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+let highlightQueued = false;
+window.addEventListener("scroll", () => {
+  if (highlightQueued || resultsSection.hidden) return;
+  highlightQueued = true;
+  requestAnimationFrame(() => { highlightQueued = false; highlightMap(); });
+}, { passive: true });
+
+for (const link of mapLinks) {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    const section = link.dataset.section;
+    track("results_jumped", { section });
+    if (section === "resume" && allBullets().some((b) => b.status === "flagged")) return nextUnverified();
+    document.getElementById(SECTION_TARGETS[section]).scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
+// The panel's buttons press the copy block's own buttons, so there's one copy and download path.
+const EXPORT_BUTTONS = { pdf: "download-pdf", docx: "download-docx", copy: "copy-resume" };
+for (const button of document.querySelectorAll("[data-export]")) {
+  button.addEventListener("click", () => document.getElementById(EXPORT_BUTTONS[button.dataset.export]).click());
+}
+
 onlyUnverified.addEventListener("change", () => {
   tailorState.onlyUnverified = onlyUnverified.checked;
   jumpIndex = -1;
