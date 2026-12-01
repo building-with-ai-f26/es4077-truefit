@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" />
-  <link rel="stylesheet" href="/static/styles.css?v=19" />
+  <link rel="stylesheet" href="/static/styles.css?v=20" />
   <!-- Filled from .env by the "/" route in app/main.py -->
   <meta name="posthog-token" content="{{POSTHOG_PROJECT_TOKEN}}" />
   <meta name="posthog-host" content="{{POSTHOG_HOST}}" />
@@ -129,6 +129,27 @@
     <section id="step-results" class="results" aria-labelledby="results-title" hidden>
       <h2 id="results-title" class="results-title" tabindex="-1">Your results</h2>
 
+      <div class="results-grid">
+      <!-- "You are here": the three parts of the results, with counts, and the downloads. A bar on phones. -->
+      <aside id="results-map" class="results-map" aria-label="Your results">
+        <p class="map-title">On this page</p>
+        <nav class="map-links">
+          <a class="map-link" data-section="eligibility" href="#exhibit-1">Eligibility<span class="map-count"></span></a>
+          <a class="map-link" data-section="resume" href="#tailored-resume" hidden>Tailored resume<span class="map-count"></span></a>
+          <a class="map-link" data-section="gaps" href="#gap-block" hidden>Gaps<span class="map-count"></span></a>
+        </nav>
+        <div class="map-tools" hidden>
+          <label class="only-unverified"><input id="map-only-unverified" type="checkbox" /> Only unverified</label>
+          <div class="map-exports">
+            <button class="secondary" type="button" data-export="pdf">Download PDF</button>
+            <button class="secondary" type="button" data-export="docx">Download Word</button>
+            <button class="primary" type="button" data-export="copy">Copy</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="results-main">
+
       <section id="exhibit-1" class="exhibit" aria-labelledby="exhibit-1-title" aria-live="polite">
         <p class="exhibit-no">Exhibit 1 · Eligibility</p>
         <div id="start-date-result"></div>
@@ -136,16 +157,9 @@
 
       <section id="exhibit-2" class="exhibit" aria-labelledby="results-heading" hidden>
         <p class="exhibit-no">Exhibit 2 · Tailored resume</p>
-        <p id="eligibility-recap" class="eligibility-recap" hidden></p>
         <h3 id="results-heading" class="action-title">Your tailored resume</h3>
         <p id="tailor-summary" class="exhibit-sub" aria-live="polite">Every bullet shows the lines it came from. <strong>Unverified</strong> bullets couldn't be traced and are left out unless you put them back.</p>
-        <!-- Stays at the top while scrolling the results: jump to what needs a decision -->
-        <nav id="results-bar" class="results-bar" aria-label="Jump within the tailored resume" hidden>
-          <button id="jump-unverified" class="link-button" type="button"></button>
-          <button id="jump-gaps" class="link-button" type="button"></button>
-          <button id="jump-export" class="link-button" type="button">Copy &amp; download</button>
-          <label class="only-unverified"><input id="only-unverified" type="checkbox" /> Only unverified</label>
-        </nav>
+        <p class="bullet-hint">Tap a bullet to see where it came from.</p>
         <div id="tailored-resume"></div>
 
         <!-- Gaps come before the copy-ready text so students see what to fix before they copy. -->
@@ -172,9 +186,11 @@
           <p id="copy-status" class="hint" aria-live="polite"></p>
         </div>
       </section>
+      </div>
+      </div>
     </section>
   </main>
 
-  <script src="/static/app.js?v=18"></script>
+  <script src="/static/app.js?v=19"></script>
 </body>
 </html>
