@@ -138,3 +138,9 @@ def test_only_unverified_resets_when_none_left(page, live_url, fake_api):
     edit_first(page, "Ran customer discovery with 40+ enterprise customers")
     page.wait_for_function("!document.querySelector('#map-only-unverified').checked")
     assert "to check" not in page.inner_text("[data-section=resume]")
+
+
+def test_map_says_resume_once_its_heading_is_near_the_top(page, live_url, fake_api):
+    run(page, live_url, fake_api, case="02_normal_product_marketing")
+    page.evaluate("window.scrollTo(0, document.getElementById('exhibit-2').getBoundingClientRect().top + scrollY - 20)")
+    page.wait_for_function("document.querySelector('[data-section=resume]').getAttribute('aria-current') === 'location'")

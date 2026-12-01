@@ -1012,7 +1012,7 @@ const mapLink = (section) => mapLinks.find((link) => link.dataset.section === se
 const mapTools = document.querySelector(".map-tools");
 const onlyUnverified = document.getElementById("map-only-unverified");
 const exhibit2 = document.getElementById("exhibit-2");
-const SECTION_TARGETS = { eligibility: "exhibit-1", resume: "tailored-resume", gaps: "gap-block" };
+const SECTION_TARGETS = { eligibility: "exhibit-1", resume: "exhibit-2", gaps: "gap-block" }; // the resume part starts at its exhibit title
 let jumpIndex = -1;
 
 function setCount(section, text) {
