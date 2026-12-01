@@ -79,9 +79,37 @@ input[type="checkbox"] { accent-color: var(--teal); }
 .steps a:focus-visible { outline: 3px solid var(--highlight-solid); outline-offset: -3px; }
 
 /* ---- Steps: one centered column, both shown at once (Dec 1) ------------ */
+/* Laptop: steps on the left, "What you'll get" beside step 1. Phone: the box comes first (see below). */
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 280px;
+  grid-template-areas: "posting get" "resume get";
+  column-gap: 24px;
+  justify-content: center;
+  align-items: start;
+  padding: 0 24px;
+}
+#step-posting { grid-area: posting; }
+#step-resume { grid-area: resume; }
+.what-you-get {
+  grid-area: get;
+  position: sticky; top: 16px;
+  margin-top: 32px; padding: 20px 22px;
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 4px;
+}
+.get-title {
+  margin: 0 0 4px; font: 700 13px var(--display);
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal);
+}
+/* Plain markers, not numbers: the results aren't steps, and 1-2-3 here read like steps 1-2 */
+.get-list { list-style: none; margin: 0; padding: 0; }
+.get-list li { position: relative; padding: 12px 0 12px 20px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--muted); }
+.get-list li::before { content: ""; position: absolute; left: 0; top: 20px; width: 8px; height: 8px; border-radius: 2px; background: var(--teal); }
+.get-list strong { display: block; font: 700 16px/1.4 var(--display); color: var(--navy); }
+
 .step {
-  max-width: 720px;
-  margin: 32px auto 0;
+  width: 100%;
+  margin: 32px 0 0;
   padding: 28px 40px 32px;
   background: var(--panel);
   border: 1px solid var(--rule);
@@ -433,7 +461,11 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
   .band { grid-template-columns: minmax(0, 1fr); }
   .inputs { border-right: none; border-bottom: 1px solid var(--rule); padding: 28px 20px 32px; }
   .exhibit { padding: 28px 20px 36px; }
-  .step { margin: 16px 12px 0; padding: 22px 20px 24px; }
+  .start { display: block; padding: 0 12px; }
+  .what-you-get { position: static; margin-top: 16px; padding: 14px 20px; }
+  .get-list li { padding: 8px 0 8px 20px; }
+  .get-list li::before { top: 16px; }
+  .step { margin: 16px 0 0; padding: 22px 20px 24px; }
   .results-title { margin: 0 20px; }
   .results { padding-top: 24px; }
   .copy-row .label-help { width: 100%; }

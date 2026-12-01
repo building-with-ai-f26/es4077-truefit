@@ -160,6 +160,7 @@ const resultsTab = document.getElementById("tab-results");
 function revealResults() {
   resultsSection.hidden = false;
   resultsTab.hidden = false;
+  document.getElementById("what-you-get").hidden = true; // the real results take its place
 }
 
 let tailoredKey = null; // the posting + availability + resume the tailored resume on screen was made from

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" />
-  <link rel="stylesheet" href="/static/styles.css?v=18" />
+  <link rel="stylesheet" href="/static/styles.css?v=19" />
   <!-- Filled from .env by the "/" route in app/main.py -->
   <meta name="posthog-token" content="{{POSTHOG_PROJECT_TOKEN}}" />
   <meta name="posthog-host" content="{{POSTHOG_HOST}}" />
@@ -28,7 +28,18 @@
   <main>
     <div id="error" class="error" role="alert" hidden></div>
 
-    <!-- Two steps, both shown at once (Dec 1). Explanations sit behind ? buttons. -->
+    <!-- Two steps, both shown at once (Dec 1). Explanations sit behind ? buttons. "What you'll get" sits
+         above the steps on a phone and beside them on a laptop, until real results replace it. -->
+    <div class="start">
+    <aside id="what-you-get" class="what-you-get" aria-labelledby="what-you-get-title">
+      <h2 id="what-you-get-title" class="get-title">What you'll get</h2>
+      <ul class="get-list">
+        <li><strong>Can you apply?</strong> Start date and degree checked, each quoted from the posting.</li>
+        <li><strong>A tailored one-page resume</strong> Every bullet traced to your own resume; nothing invented.</li>
+        <li><strong>What you're missing</strong> Required and preferred gaps, so you know what not to claim.</li>
+      </ul>
+    </aside>
+
     <section id="step-posting" class="step" aria-labelledby="posting-heading">
       <h2 id="posting-heading" class="panel-title"><span class="step-no">1</span>The posting</h2>
       <div class="step-body">
@@ -112,6 +123,8 @@
       </div>
     </section>
 
+    </div>
+
     <!-- The results: not a step. Hidden until the check returns. -->
     <section id="step-results" class="results" aria-labelledby="results-title" hidden>
       <h2 id="results-title" class="results-title" tabindex="-1">Your results</h2>
@@ -162,6 +175,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js?v=17"></script>
+  <script src="/static/app.js?v=18"></script>
 </body>
 </html>
