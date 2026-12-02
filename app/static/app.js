@@ -43,10 +43,17 @@ function clearProfile() {
 }
 
 const errorBox = document.getElementById("error");
+const errorHome = document.createComment("the error box's place when nothing is passed");
+errorBox.before(errorHome);
 
-function showError(message) {
+// Show the message next to what the student just pressed or needs to fix (Dec 2). It used to show only at the
+// top of the page, a screen or more above the button on a phone, so a failed run looked like nothing happened.
+function showError(message, near) {
   errorBox.textContent = message;
+  errorBox.classList.toggle("inline", Boolean(near));
+  (near || errorHome).after(errorBox);
   errorBox.hidden = false;
+  errorBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function clearError() {
@@ -60,8 +67,8 @@ function track(event, properties) {
 }
 
 // POST JSON to the API. Returns the parsed body, or throws an Error whose
-// message is the plain-language text from the server (and shows it).
-async function api(path, body) {
+// message is the plain-language text from the server (and shows it, after `near` if given).
+async function api(path, body, near) {
   clearError();
   let response;
   try {
@@ -72,14 +79,14 @@ async function api(path, body) {
     });
   } catch (_) {
     const err = new Error("Couldn't reach TrueFit. Check that the app is running and try again.");
-    showError(err.message);
+    showError(err.message, near);
     throw err;
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const err = new Error(data?.error?.message || "Something went wrong. Please try again.");
     err.code = data?.error?.code;
-    showError(err.message);
+    showError(err.message, near);
     throw err;
   }
   return data;
@@ -251,7 +258,7 @@ async function checkEligibility() {
       posting: postingInput.value,
       availability_text: availabilityInput.value,
       master_resume: masterResumeInput.value,
-    });
+    }, tailorRow);
     lastStartDate = result;
     checkedKey = key;
     saveProfile({ availabilityText: availabilityInput.value.trim() });
@@ -465,6 +472,7 @@ const masterResumeInput = document.getElementById("master-resume");
 const notesInput = document.getElementById("background-notes");
 const savedAtLabel = document.getElementById("saved-at");
 const tailorButton = document.getElementById("tailor");
+const tailorRow = tailorButton.closest(".button-row"); // run errors show right under it
 
 function showSavedAt(savedAt) {
   savedAtLabel.textContent = savedAt ? `Saved on this device on ${new Date(savedAt).toLocaleDateString()}` : "";
@@ -686,13 +694,13 @@ function setBusy(label) {
 
 async function checkAndTailor() {
   if (!postingInput.value.trim()) {
-    showError("Paste a job posting (or a link to it) in step 1 first.");
     postingInput.focus();
+    showError("Paste a job posting (or a link to it) in step 1 first.", postingInput);
     return;
   }
   if (!masterResumeInput.value.trim()) {
-    showError("Add your master resume in step 2 first: paste it or choose a Word file.");
     masterResumeInput.focus();
+    showError("Add your master resume in step 2 first: paste it or choose a Word file.", masterResumeInput);
     return;
   }
   clearError();
@@ -719,7 +727,7 @@ async function tailorResume() {
     background_notes: backgroundNotesText(),
   };
   try {
-    const result = await api("/api/tailor", request);
+    const result = await api("/api/tailor", request, tailorRow);
     tailorState = {
       request,
       linesById: new Map(result.resume_lines.map((line) => [line.id, line])),
@@ -962,7 +970,7 @@ function startEdit(item, bullet, entry) {
         posting: tailorState.request.posting,
         master_resume: tailorState.request.master_resume,
         background_notes: tailorState.request.background_notes,
-      });
+      }, save.parentElement);
       Object.assign(bullet, { text, edited: true, status: check.status, flag_reason: check.flag_reason,
                               source_line_ids: check.source_line_ids, open: true, justEdited: true }); // included is unchanged (FR-012b)
       track("bullet_edited", { status: check.status });
@@ -979,6 +987,7 @@ const copyButton = document.getElementById("copy-resume");
 // Copy inside the click itself (some browsers refuse clipboard writes after an await),
 // and only say "Copied" when it worked.
 copyButton.addEventListener("click", async () => {
+  copyStatus.classList.remove("bad");
   plainTextBox.focus({ preventScroll: true }); // Copy from the map mustn't jump the page
   plainTextBox.select();
   let copied = false;
@@ -1019,7 +1028,9 @@ for (const [kind, label] of Object.entries(DOWNLOADS)) {
 
 async function downloadResume(kind, label, button) {
   clearError();
-  button.disabled = true;
+  copyStatus.classList.remove("bad");
+  const proxies = document.querySelectorAll(`[data-export="${kind}"]`); // the results panel's copy of this button
+  for (const b of [button, ...proxies]) { b.disabled = true; b.setAttribute("aria-busy", "true"); }
   try {
     const response = await fetch(`/api/resume-${kind}`, {
       method: "POST",
@@ -1047,10 +1058,13 @@ async function downloadResume(kind, label, button) {
       : `Downloaded ${name}, but it runs past one page. Remove about ${remove} ${remove === 1 ? "bullet" : "bullets"} and download again; TrueFit won't cut your content for you.`;
     track("resume_downloaded", { format: kind, fits_one_page: fits, bullets: allBullets().filter((b) => b.included).length });
   } catch (err) {
-    showError(err.message === "Failed to fetch" ? "Couldn't reach TrueFit. Check that the app is running and try again." : err.message);
+    // Said under the Download buttons and under the panel's copies of them (map-status), where the student is
+    // looking; it used to show only at the top of the page.
+    copyStatus.classList.add("bad");
+    copyStatus.textContent = err.message === "Failed to fetch" ? "Couldn't reach TrueFit. Check that the app is running and try again." : err.message;
     track("resume_download_failed", { format: kind });
   } finally {
-    button.disabled = false;
+    for (const b of [button, ...proxies]) { b.disabled = false; b.removeAttribute("aria-busy"); }
   }
 }
 
@@ -1146,7 +1160,10 @@ for (const link of mapLinks) {
 // The panel's buttons press the copy block's own buttons, so there's one copy and download path. What those
 // say ("Copied", "runs past one page") is repeated under the panel's buttons, where the student is looking.
 const mapStatus = document.getElementById("map-status");
-new MutationObserver(() => { mapStatus.textContent = copyStatus.textContent; })
+new MutationObserver(() => {
+  mapStatus.classList.toggle("bad", copyStatus.classList.contains("bad"));
+  mapStatus.textContent = copyStatus.textContent;
+})
   .observe(copyStatus, { childList: true, characterData: true, subtree: true });
 const EXPORT_BUTTONS = { pdf: "download-pdf", docx: "download-docx", copy: "copy-resume" };
 for (const button of document.querySelectorAll("[data-export]")) {
