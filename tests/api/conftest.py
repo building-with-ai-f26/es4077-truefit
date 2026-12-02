@@ -16,8 +16,9 @@ def client():
 
 
 @pytest.fixture(autouse=True)
-def fresh_rate_limits():
+def fresh_rate_limits(monkeypatch):
     rate_limit.reset()  # each test starts with no requests counted
+    monkeypatch.setattr(rate_limit, "_today", lambda: date(2026, 12, 2))  # an ordinary day, not Demo Day
 
 
 @pytest.fixture(autouse=True)

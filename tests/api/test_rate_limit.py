@@ -93,3 +93,41 @@ def test_cloudflare_address_is_the_visitor(client, clock):
     refused = client.post("/api/start-date", json=SHORT,
                           headers={"CF-Connecting-IP": "203.0.113.70", "X-Forwarded-For": "203.0.113.70, 10.0.0.99"})
     assert refused.status_code == 429
+
+
+@pytest.fixture
+def demo_day(monkeypatch):
+    monkeypatch.setattr(rate_limit, "_today", lambda: rate_limit.DEMO_DAY)
+
+
+def test_demo_day_allows_thirty_a_minute_per_visitor(client, clock, demo_day):
+    """Dec 8: a classroom sharing one Wi-Fi address counts as one visitor, so it gets more room."""
+    statuses = [ai_call(client).status_code for _ in range(31)]
+    assert statuses[:30] == [422] * 30 and statuses[30] == 429
+
+
+def test_demo_day_has_no_separate_daily_limit_per_visitor(client, clock, demo_day):
+    for _ in range(7):  # 70 calls from one address, over 50 (the normal daily limit)
+        for _ in range(10):
+            assert ai_call(client).status_code == 422
+        clock[0] += 61
+
+
+def test_demo_day_keeps_the_site_wide_cap(client, clock, demo_day):
+    for i in range(200):
+        assert ai_call(client, ip=f"198.51.100.{i % 250}").status_code == 422
+    refused = ai_call(client, ip="192.0.2.1")
+    assert refused.status_code == 429 and refused.json()["error"]["code"] == "site_daily_limit"
+
+
+def test_demo_day_allows_more_downloads_and_uploads(client, clock, demo_day):
+    statuses = [client.post("/api/resume-pdf", json={}, headers={"X-Forwarded-For": "203.0.113.8"}).status_code
+                for _ in range(121)]
+    assert 429 not in statuses[:120] and statuses[120] == 429
+
+
+def test_normal_limits_on_the_day_after(client, clock, monkeypatch):
+    from datetime import date
+    monkeypatch.setattr(rate_limit, "_today", lambda: date(2026, 12, 9))
+    statuses = [ai_call(client).status_code for _ in range(11)]
+    assert statuses[10] == 429
