@@ -5,12 +5,20 @@ so each visitor gets a looser limit. Counts are kept in memory: one server, and 
 
 import time
 from collections import defaultdict, deque
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 AI_ROUTES = {"/api/start-date", "/api/tailor", "/api/verify-bullet"}
 OTHER_ROUTES = {"/api/read-docx", "/api/posting-link", "/api/resume-docx", "/api/resume-pdf"}
 MINUTE, DAY = 60, 24 * 3600
 AI_PER_MINUTE, AI_PER_DAY, SITE_AI_PER_DAY = 10, 50, 200  # the site-wide cap is the owner's choice (Nov 18)
 OTHER_PER_MINUTE = 30
+
+# Demo Day (Dec 8, 2026, New York time): many classmates may share one classroom Wi-Fi address, which counts as
+# one visitor, so the per-visitor limits loosen for that day only (the owner's choice, Dec 2). The site-wide cap
+# stays, so spending is still capped. The normal limits come back on their own the next day.
+DEMO_DAY = date(2026, 12, 8)
+DEMO_AI_PER_MINUTE, DEMO_AI_PER_DAY, DEMO_OTHER_PER_MINUTE = 30, SITE_AI_PER_DAY, 120
 
 MESSAGES = {
     "rate_limited": "Too many requests. Try again in a minute.",
@@ -19,6 +27,7 @@ MESSAGES = {
 }
 
 _now = time.monotonic  # tests swap in a fake clock
+_today = lambda: datetime.now(ZoneInfo("America/New_York")).date()  # noqa: E731 (tests swap in a fixed day)
 _visitors: dict[tuple[str, str], deque] = defaultdict(deque)
 _site_ai: deque = deque()
 
@@ -42,13 +51,16 @@ def visitor(cloudflare: str | None, forwarded_for: str | None, direct: str | Non
 def check(path: str, who: str) -> str | None:
     """Count this request and return a refusal code, or None if it may go ahead. Refused requests aren't counted."""
     now = _now()
+    demo = _today() == DEMO_DAY
+    ai_per_minute, ai_per_day = (DEMO_AI_PER_MINUTE, DEMO_AI_PER_DAY) if demo else (AI_PER_MINUTE, AI_PER_DAY)
+    other_per_minute = DEMO_OTHER_PER_MINUTE if demo else OTHER_PER_MINUTE
     if path in AI_ROUTES:
         times = _visitors[(who, "ai")]
         _drop_older(times, now - DAY)
         _drop_older(_site_ai, now - DAY)
-        if sum(1 for t in times if t > now - MINUTE) >= AI_PER_MINUTE:
+        if sum(1 for t in times if t > now - MINUTE) >= ai_per_minute:
             return "rate_limited"
-        if len(times) >= AI_PER_DAY:
+        if len(times) >= ai_per_day:
             return "daily_limit"
         if len(_site_ai) >= SITE_AI_PER_DAY:
             return "site_daily_limit"
@@ -57,7 +69,7 @@ def check(path: str, who: str) -> str | None:
     elif path in OTHER_ROUTES:
         times = _visitors[(who, "other")]
         _drop_older(times, now - MINUTE)
-        if len(times) >= OTHER_PER_MINUTE:
+        if len(times) >= other_per_minute:
             return "rate_limited"
         times.append(now)
     return None

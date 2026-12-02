@@ -52,6 +52,7 @@ Checked before any route runs (`app/rate_limit.py`):
 
 - **AI routes** (eligibility check, tailoring, bullet re-check): **10 a minute** and **50 a day** per visitor; **200 a day for the whole site**. At about $0.02 per tailoring, a bad day costs about $4.
 - **Other routes** (posting links, Word upload, downloads): **30 a minute** per visitor.
+- **Demo Day only (Dec 8, 2026, New York time):** a classroom sharing one Wi-Fi address counts as one visitor, so the per-visitor limits loosen to **30 AI calls a minute** with no separate daily limit, and **120 a minute** for other routes. The **200-a-day site cap stays**, so spending is still capped (about $4 at most). The normal limits come back on their own on Dec 9.
 - Refused calls get a plain message ("Too many requests. Try again in a minute.").
 - **Not limited:** the page itself and `/health` (added Dec 1 for an uptime checker). `/health` only answers `{"status": "ok"}`: no AI call, no settings, nothing about visitors, so pinging it costs nothing.
 
