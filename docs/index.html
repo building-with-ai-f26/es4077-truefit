@@ -159,6 +159,7 @@
       background: var(--ground);
     }
     figcaption { margin-top: 6px; max-width: var(--measure); }
+    .phone-shot img { max-width: 300px; } /* a phone screenshot at about phone size */
 
     /* Tables: hairlines only, caps headers, aligned numerals */
     table {
@@ -258,21 +259,28 @@
     <section id="live-demo">
       <h2>Product Showcase</h2>
       <p>
-        <strong>Current Status:</strong> Build 4: tested on 10 inputs and improved (output quality score 38/40 before, 40/40 after; see <a href="#output-quality">Output Quality</a>)<br />
+        <strong>Current Status:</strong> Build 5: ready for Demo Day (Dec 8), on laptops and phones, with uptime monitoring, a tested rollback, and a spending cap. Output quality 40/40 (see <a href="#output-quality">Output Quality</a>)<br />
         <strong>Live app:</strong> <a href="https://es4077-truefit.onrender.com">es4077-truefit.onrender.com</a> (free hosting; the first visit after a quiet spell can take 30–60 seconds to wake up). Screenshots below.
       </p>
       <figure>
-        <img src="images/app-build3-eligibility.png" width="1440" height="854" loading="lazy"
-             alt="TrueFit's eligibility check for the app's sample posting, Associate, Corporate Strategy at a made-up company, Acme Consumer Brands. Action title: 'You meet both requirements this posting states.' Rows: Start date, In window, quoting 'Start date: July 13, 2027'; Degree, Meets, quoting 'MBA expected by May 2027'; Years of experience, shown for information as '3+ years required', quoting '3+ years of experience in consulting, strategy, or finance'. There is no Sponsorship row because the posting doesn't mention sponsorship." />
+        <img src="images/app-build5-eligibility.png" width="1440" height="754" loading="lazy"
+             alt="TrueFit's results on a laptop, Exhibit 1, Eligibility, for a made-up Product Marketing Manager posting. Action title: 'Nothing rules you out, but 1 of the 2 requirements needs a closer look.' Rows: Start date, Likely in window (vague), quoting 'Start: Summer 2027'; Degree, Meets, quoting 'Requirements: MBA' and the student's resume line 'NYU Stern School of Business | MBA, Tech &amp; Strategy | Aug 2025 – May 2027'; Years of experience, 3+ years required, quoting '3+ years in marketing, brand management, or consulting'. On the right, an 'On this page' panel lists Eligibility, Tailored resume, and Gaps · 2, with Only unverified, Download PDF, Download Word, and Copy." />
         <figcaption class="meta">
-          Eligibility check (Nov 18, 2026), real model output for the app's sample posting. Start date and degree get a verdict; years of experience is shown for information. Each row quotes the line it came from. The Sponsorship row now appears only when a posting mentions sponsorship, so it isn't shown here.
+          Eligibility on a laptop (Dec 2, 2026). The AI output is real, saved from the Nov 28 test run (case 2, a made-up student and posting), shown in the current layout. "Summer 2027" is vague, so the start date gets an amber "likely" and a prompt to confirm with the recruiter. The degree is read from the student's own resume. The "On this page" panel stays beside the results with the downloads.
         </figcaption>
       </figure>
       <figure>
-        <img src="images/app-build3-tailored.png" width="1440" height="1400" loading="lazy"
-             alt="TrueFit's tailored resume for a made-up sample resume read from a Word file, shown as 'sample-resume.docx · 11 lines read' with Edit text and Remove links. Action title: '4 of 4 bullets trace back to your own writing.' A jump bar reads 'No unverified bullets', 'Gaps (1)', 'Copy &amp; download', and 'Only unverified'. Education lists NYU Stern and the University of Michigan; Experience lists Senior Consultant at Larkspur Advisory with four bullets, each marked Traced. Below, the gap list under 'What the posting asks for that your resume doesn't show' has one Preferred gap, SQL, quoting 'SQL a plus'. At the bottom are Download Word, Download PDF, and Copy buttons above the copy-ready text." />
+        <img src="images/app-build5-tailored.png" width="1440" height="1478" loading="lazy"
+             alt="Exhibit 2, Tailored resume: '4 of 4 bullets trace back to your own writing.' The resume for Marcus Bell lists NYU Stern and the University of Georgia, then Associate Brand Manager at Tailspin Foods with four bullets, each tagged with its source line (L8, L10, L9, L11). The third bullet, 'Selected target customers by running 12 consumer focus groups and 2 segmentation studies', is open, showing 'From your resume: Ran 12 consumer focus groups and 2 segmentation studies to pick target customers' with Remove and Edit. Below, 'What the posting asks for that your resume doesn't show' lists two Preferred gaps, B2B SaaS experience and AI product launch experience, each quoted from the posting with the closest line in the resume. At the bottom, Download Word, Download PDF, and Copy." />
         <figcaption class="meta">
-          Tailored resume (Nov 18, 2026), real model output for the same posting and a made-up resume uploaded as a Word file. All 4 bullets traced back to a line in the resume. The gap list shows the one thing the posting asks for that the resume doesn't show (SQL), and the resume can be copied or downloaded as a one-page Word or PDF file.
+          The tailored resume from the same run. Each bullet carries a small tag for the line it came from; tapping one shows that line and Remove / Edit. The gap list names the two preferred things the resume doesn't show, quoted from the posting.
+        </figcaption>
+      </figure>
+      <figure class="phone-shot">
+        <img src="images/app-build5-phone.png" width="390" height="844" loading="lazy"
+             alt="The same tailored resume on a phone. A bar pinned to the top reads Eligibility, Tailored resume (underlined), and Gaps · 2. Below it, Education, Experience, and the four bullets, with the third open showing its source line and Remove and Edit." />
+        <figcaption class="meta">
+          On a phone (390 px wide), "On this page" becomes a bar along the top that shows where you are.
         </figcaption>
       </figure>
     </section>
@@ -435,18 +443,18 @@
 
       <h3>5. Success Metrics</h3>
       <table>
-        <thead><tr><th>Goal</th><th>Metric</th><th>Target</th></tr></thead>
+        <thead><tr><th>Goal</th><th>Metric</th><th>Target</th><th>Where it stands (Dec 2)</th></tr></thead>
         <tbody>
-          <tr><td>Fast answers</td><td>Time from paste to start-date verdict / to copy-ready resume</td><td>&lt; 30 s / &lt; 2 min</td></tr>
-          <tr><td>Correct start dates</td><td>Verdict matches a human reviewer on 10+ real postings</td><td>≥ 9 of 10, and never a date the posting doesn't state</td></tr>
-          <tr><td>100% true</td><td>Bullets in the copy-ready resume that trace to the master resume; altered numbers</td><td>100%; zero</td></tr>
-          <tr><td>One-page download</td><td>Word downloads that open on one page in Word with no manual edits (Build 3)</td><td>≥ 9 of 10 tests</td></tr>
-          <tr><td>ATS-ready</td><td>Pastes into Workday/iCIMS keeping order, no garbled characters</td><td>≥ 9 of 10 tests</td></tr>
-          <tr><td>Correct eligibility</td><td>Each requirement's verdict matches a human reviewer on 20+ real postings</td><td>≥ 9 of 10 per requirement, and never a requirement the posting doesn't state</td></tr>
-          <tr><td>Useful gap list</td><td>Unsupported requirements caught vs. a human reviewer; Required/Preferred grouping agreement</td><td>≥ 80%; ≥ 90%</td></tr>
-          <tr><td>Affordable to run</td><td>OpenRouter spend on the live site per day; requests refused by the site-wide cap</td><td>≤ $4 a day; zero checks refused by the site cap (PostHog <code>start_date_check_failed</code> with <code>site_daily_limit</code>)</td></tr>
-          <tr><td>Tailored, not generic</td><td>Build 4 scorecard: 10 test inputs, 4 rules each (Build 4)</td><td>40 of 40, re-run on all 10 after every prompt change; was 38 before Build 4 fixes</td></tr>
-          <tr><td>Worth using</td><td>Classmate testers who say it's faster and they don't re-check every line</td><td>≥ 3</td></tr>
+          <tr><td>Fast answers</td><td>Time from paste to start-date verdict / to copy-ready resume</td><td>&lt; 30 s / &lt; 2 min</td><td>Partly met. The AI takes about 1.6 s for the check and 7.3 s for tailoring (test runs, Nov 13 and 17). The two Nov 24 testers took about 3 minutes from posting to downloaded resume, including their own reading and clicks.</td></tr>
+          <tr><td>Correct start dates</td><td>Verdict matches a human reviewer on 10+ real postings</td><td>≥ 9 of 10, and never a date the posting doesn't state</td><td>Met on test cases (31 of 31 start dates, Nov 13; start-date rule passed on all 10 Build 4 cases). Not yet checked by a human reviewer on 10 real postings.</td></tr>
+          <tr><td>100% true</td><td>Bullets in the copy-ready resume that trace to the master resume; altered numbers</td><td>100%; zero</td><td>Met on tests: 0 untraceable claims or altered numbers on the 16-case tailoring eval and the 10-case Build 4 scorecard (truthful rule, 10 of 10).</td></tr>
+          <tr><td>One-page download</td><td>Word downloads that open on one page in Word with no manual edits (Build 3)</td><td>≥ 9 of 10 tests</td><td>Checked against Microsoft Word on test resumes (Nov 18) after it caught a layout mismatch; not yet counted across 10 tests.</td></tr>
+          <tr><td>ATS-ready</td><td>Pastes into Workday/iCIMS keeping order, no garbled characters</td><td>≥ 9 of 10 tests</td><td>Not measured: I haven't had access to a real Workday or iCIMS form (see Open Questions).</td></tr>
+          <tr><td>Correct eligibility</td><td>Each requirement's verdict matches a human reviewer on 20+ real postings</td><td>≥ 9 of 10 per requirement, and never a requirement the posting doesn't state</td><td>Met on test cases (27 of 27 requirement rows, Nov 13). Not yet checked on 20 real postings.</td></tr>
+          <tr><td>Useful gap list</td><td>Unsupported requirements caught vs. a human reviewer; Required/Preferred grouping agreement</td><td>≥ 80%; ≥ 90%</td><td>Met on test cases: 24 of 24 expected gaps found and grouped correctly (16-case eval, Nov 18).</td></tr>
+          <tr><td>Affordable to run</td><td>OpenRouter spend on the live site per day; requests refused by the site-wide cap</td><td>≤ $4 a day; zero checks refused by the site cap (PostHog <code>start_date_check_failed</code> with <code>site_daily_limit</code>)</td><td>Met: about $0.10 of AI spend on the live site since Nov 18, and no request refused by the site cap (one check failed on launch day when the first $5 of credit ran out).</td></tr>
+          <tr><td>Tailored, not generic</td><td>Build 4 scorecard: 10 test inputs, 4 rules each (Build 4)</td><td>40 of 40, re-run on all 10 after every prompt change; was 38 before Build 4 fixes</td><td>Met: 40 of 40 (Nov 28 re-run after the outside-check fixes), up from 38.</td></tr>
+          <tr><td>Worth using</td><td>Classmate testers who say it's faster and they don't re-check every line</td><td>≥ 3</td><td>Not yet: 4 people besides me have used it, and of the 2 who gave feedback, one said everything worked and the other that the bullets were good and accurate; none was asked whether it's faster. Demo Day is the chance to ask.</td></tr>
         </tbody>
       </table>
 
