@@ -329,6 +329,8 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
   background: var(--bad-bg);
   border-radius: 4px;
 }
+.error.inline { margin: 12px 0 0; scroll-margin: 72px 0 24px; } /* next to the button or box it's about (Dec 2) */
+.hint.bad, .map-status.bad { color: var(--bad); }
 
 /* ---- Exhibit rows: requirement, status, and the quoted proof ----------- */
 .exhibit-table { width: 100%; border-collapse: collapse; }
@@ -510,9 +512,11 @@ button:focus-visible { outline: 3px solid rgba(15, 124, 122, 0.45); outline-offs
   .map-link { flex: none; padding: 12px 10px 10px; border-left: 0; border-bottom: 3px solid transparent; font-size: 15px; white-space: nowrap; }
   .map-link[aria-current="location"] { border-bottom-color: var(--teal); background: none; }
   #tailored-resume .bullet, #gap-block, #exhibit-1, #tailored-resume { scroll-margin-top: 56px; }
+  #exhibit-2 { scroll-margin-top: 32px; } /* its label sat right against the bar (Dec 2) */
   .copy-row .label-help { width: 100%; }
   .action-title { font-size: 28px; }
   .error { margin: 16px 20px 0; }
+  .error.inline { margin: 12px 0 0; }
   .exhibit-table thead { display: none; }
   /* Each row stacks: name, then status (left-aligned so the icons line up), then the quote */
   .exhibit-table tr { display: grid; grid-template-columns: minmax(0, 1fr); padding: 14px 0; border-bottom: 1px solid var(--rule); }
