@@ -5,7 +5,9 @@
 - **Builder:** Emma Schmidt (@emmaclaire816)
 - **Pod:** Pod 12
 - **Product Page & Living PRD:** https://building-with-ai-f26.github.io/es4077-truefit/
-- **App:** runs locally through Week 4; add a cloud URL in Build 5.
+- **Live app:** https://es4077-truefit.onrender.com (Render's free plan, live since Nov 18, 2026; the first visit after a quiet spell can take 30–60 seconds)
+- **2-minute demo video:** at the top of the [Product Showcase](https://building-with-ai-f26.github.io/es4077-truefit/#demo-video)
+- **Run it locally, tests, and evals:** see [`AGENTS.md`](./AGENTS.md)
 
 ## Start here: Build 1
 
