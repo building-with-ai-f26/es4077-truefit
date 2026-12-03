@@ -81,3 +81,27 @@ def test_failed_rerun_hides_the_old_resume(page, live_url, fake_api):
     page.wait_for_selector("#error:not([hidden])")
     assert not page.is_visible("#exhibit-2")
     assert page.evaluate("document.activeElement.id") == "tailor"
+
+
+def test_sample_resume_fills_the_resume_box(page, live_url, events):
+    page.goto(live_url)
+    page.click("#sample-resume")
+    text = page.input_value("#master-resume")
+    assert text.startswith("Jordan Lee") and "Fabrikam Advisory" in text
+    assert page.evaluate("document.activeElement.id") == "master-resume"
+    assert ("sample_resume_used", {}) in [(n, {}) for n, _ in events(page)]
+
+
+def test_sample_resume_and_posting_run_end_to_end(page, live_url, fake_api):
+    fake_api(page)
+    page.goto(live_url)
+    page.click("#sample-posting")
+    page.click("#sample-resume")
+    page.click("#tailor")
+    page.wait_for_selector("#tailored-resume li")
+
+
+def test_sample_resume_alone_does_not_warn_before_leaving(page, live_url):
+    page.goto(live_url)
+    page.click("#sample-resume")
+    assert page.evaluate("hasUnsavedWork()") is False

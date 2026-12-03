@@ -233,9 +233,9 @@ input[type="checkbox"] { accent-color: var(--teal); }
 
 /* ---- Fields ------------------------------------------------------------- */
 label { display: block; font-weight: 600; margin: 22px 0 6px; }
-.label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.label-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
 .optional { font-weight: 400; color: var(--muted); }
-.file-pick { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.file-pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; white-space: nowrap; }
 .file-pick .hint { margin: 0; }
 .file-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 6px; font-size: 14px; }
 .file-row[hidden] { display: none; }

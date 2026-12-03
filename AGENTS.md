@@ -60,7 +60,7 @@
 ## 5. Shipping
 - **Live site:** Render web service `truefit` (free plan, no database), connected to this GitHub repo. https://es4077-truefit.onrender.com
 - **How a change ships:** branch → pull request → `uv run pytest` passes → the student approves the merge → Render deploys `main` on its own (Auto-Deploy on commit, live in about 2 minutes; turned on Nov 18 after the class organization approved Render's GitHub access). **Manual Deploy → Deploy latest commit** in Render still works if a deploy needs a retry.
-- **After a deploy:** open the live URL, run the sample posting and a short resume through "Check eligibility & tailor" (spends about 2¢, so ask first), and confirm the events in PostHog.
+- **After a deploy:** open the live URL, run the sample posting and sample resume through "Check eligibility & tailor" (spends about 2¢, so ask first), and confirm the events in PostHog.
 - **Secrets:** `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `POSTHOG_PROJECT_TOKEN`, `POSTHOG_HOST`, `PYTHON_VERSION`, `ENVIRONMENT=production` live in Render's environment settings, never in the repo. `render.yaml` lists them without values.
 - **Rollback:** in Render, open the **truefit** service: its main page lists every deploy (newest first) with a **Rollback** button on each row. Choose Rollback on the last good deploy (tested Dec 1: live in about 15 seconds). Roll forward the same way, or with **Manual Deploy → Deploy latest commit**, then check that Auto-Deploy is still on. Fix forward on a branch.
 - **Uptime:** a free UptimeRobot monitor (the student's account) checks `https://es4077-truefit.onrender.com/health` every 5 minutes and emails the student if it fails. Its regular visits also keep the free server awake.
