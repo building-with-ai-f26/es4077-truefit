@@ -215,7 +215,7 @@ A bullet in Exhibit 2 is compact: the 16px bullet text and a 13px 600 source tag
 
 ### Buttons
 - **Primary:** Teal, white 700 16px label, 12px × 22px, 4px corners. Disabled at 75% with a wait cursor while working. The one step-2 button, "Check eligibility & tailor," is always enabled; it names the step in progress ("Checking eligibility…", "Tailoring…") and asks for a missing posting or resume in a message right under that box. Error messages sit next to what the student pressed or needs to fix (under the posting or resume box, under this button, inside the bullet editor), never only at the top of the page; a failed download is said in red under the Download buttons and under the results panel's copies of them.
-- **Link:** Teal 600 13px, underline on hover. **Quiet link** ("Try a sample posting"): Muted 400 with a Rule-colored underline, turning teal on hover.
+- **Link:** Teal 600 13px, underline on hover. **Quiet link** ("Try a sample posting", "Try a sample resume"): Muted 400 with a Rule-colored underline, turning teal on hover.
 
 ### Fields
 White, 1px Field Edge border, 4px corners, 10px × 12px. Focus: teal border and a 3px teal halo. Textareas grow with their content (min 9em, max 32em) where the browser supports `field-sizing`.

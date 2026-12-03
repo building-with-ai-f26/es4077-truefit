@@ -625,6 +625,31 @@ resumeFileEdit.addEventListener("click", () => {
 });
 document.getElementById("resume-file-remove").addEventListener("click", clearResumeFile);
 
+// Demo sample (Dec 3): Jordan Lee, a made-up student, the resume in the 2-minute video. With the sample
+// posting, a Demo Day tester on a phone can run everything without their own resume.
+const SAMPLE_RESUME = `Jordan Lee | jordan.lee@example.com | New York, NY
+EDUCATION
+NYU Stern School of Business | MBA, Strategy | Aug 2025 – May 2027
+Boston College | BA, Economics | Sep 2014 – May 2018
+EXPERIENCE
+Senior Consultant, Fabrikam Advisory | Boston, MA | Jul 2018 – Jun 2025
+- Built Excel financial models to size a $300M market entry for a beverage client
+- Led a 4-person team on a cost-reduction study that saved a retail client $12M
+- Presented recommendations to C-suite executives at 6 clients
+- Ran customer interviews with 40+ store managers to redesign a loyalty program
+Summer Associate, Contoso Foods | New York, NY | Jun 2026 – Aug 2026
+- Analyzed promotion results across 3 snack brands and recommended cutting 2 low-return promotions
+SKILLS
+Excel, PowerPoint, Tableau`;
+document.getElementById("sample-resume").addEventListener("click", () => {
+  clearResumeFile();
+  masterResumeInput.value = SAMPLE_RESUME;
+  track("sample_resume_used");
+  masterResumeInput.focus();
+  masterResumeInput.setSelectionRange(0, 0); // show Jordan's name, not the end of the resume
+  masterResumeInput.scrollTop = 0;
+});
+
 document.getElementById("notes-file-button").addEventListener("click", () => notesFileInput.click());
 notesFileInput.addEventListener("change", async () => {
   const files = [...notesFileInput.files];
@@ -1234,7 +1259,8 @@ function hasUnsavedWork() {
   const saved = loadProfile();
   const texts = (files) => JSON.stringify(files.map((f) => f.text));
   return Boolean(
-    (masterResumeInput.value.trim() && masterResumeInput.value !== saved.masterResume) ||
+    (masterResumeInput.value.trim() && masterResumeInput.value !== saved.masterResume &&
+      masterResumeInput.value !== SAMPLE_RESUME) || // the sample resume is nothing to lose
     (notesInput.value.trim() && notesInput.value !== saved.backgroundNotes) ||
     (noteFiles.length && texts(noteFiles) !== texts(saved.noteFiles))
   );
