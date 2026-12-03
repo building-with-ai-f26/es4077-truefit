@@ -160,6 +160,15 @@
     }
     figcaption { margin-top: 6px; max-width: var(--measure); }
     .phone-shot img { max-width: 300px; } /* a phone screenshot at about phone size */
+    figure iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      height: auto;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      background: var(--ground);
+    }
 
     /* Tables: hairlines only, caps headers, aligned numerals */
     table {
@@ -260,8 +269,15 @@
       <h2>Product Showcase</h2>
       <p>
         <strong>Current Status:</strong> Build 5: ready for Demo Day (Dec 8), on laptops and phones, with uptime monitoring, a tested rollback, and a spending cap. Output quality 40/40 (see <a href="#output-quality">Output Quality</a>)<br />
-        <strong>Live app:</strong> <a href="https://es4077-truefit.onrender.com">es4077-truefit.onrender.com</a> (free hosting; the first visit after a quiet spell can take 30–60 seconds to wake up). Screenshots below.
+        <strong>Live app:</strong> <a href="https://es4077-truefit.onrender.com">es4077-truefit.onrender.com</a> (free hosting; the first visit after a quiet spell can take 30–60 seconds to wake up). Demo video and screenshots below.
       </p>
+      <figure id="demo-video">
+        <iframe src="https://drive.google.com/file/d/1KSmcg8nNjEj73e9MJQHgqaxMc9DFDRn4/preview" width="1280" height="800"
+                title="TrueFit 2-minute demo video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        <figcaption class="meta">
+          2-minute demo (Dec 3, 2026), recorded on the live app with the sample posting and a made-up student, Jordan Lee. Eligibility (two start dates, one in window), the tailored resume with a bullet opened to its source line, the gap list, and the one-page PDF. The wait for results (about 10 seconds) is shortened to about 4. If it doesn't play here, <a href="https://drive.google.com/file/d/1KSmcg8nNjEj73e9MJQHgqaxMc9DFDRn4/view">open it on Google Drive</a>.
+        </figcaption>
+      </figure>
       <figure>
         <img src="images/app-build5-eligibility.png" width="1440" height="754" loading="lazy"
              alt="TrueFit's results on a laptop, Exhibit 1, Eligibility, for a made-up Product Marketing Manager posting. Action title: 'Nothing rules you out, but 1 of the 2 requirements needs a closer look.' Rows: Start date, Likely in window (vague), quoting 'Start: Summer 2027'; Degree, Meets, quoting 'Requirements: MBA' and the student's resume line 'NYU Stern School of Business | MBA, Tech &amp; Strategy | Aug 2025 – May 2027'; Years of experience, 3+ years required, quoting '3+ years in marketing, brand management, or consulting'. On the right, an 'On this page' panel lists Eligibility, Tailored resume, and Gaps · 2, with Only unverified, Download PDF, Download Word, and Copy." />
@@ -375,7 +391,7 @@
         <tr><th scope="row">Testers</th><td>Second-year Stern MBA classmates in my section, pod, and recruiting clubs</td></tr>
         <tr><th scope="row">Detailed spec</th><td><a href="https://github.com/building-with-ai-f26/es4077-truefit/tree/main/specs/001-start-date-truthful-resume">specs/001-start-date-truthful-resume</a> (requirements, plan, and tasks)</td></tr>
         <tr><th scope="row">Security audit</th><td><a href="https://github.com/building-with-ai-f26/es4077-truefit/blob/main/SECURITY.md">SECURITY.md</a> (what TrueFit holds, what I checked, and what's left)</td></tr>
-        <tr><th scope="row">Last updated</th><td>Dec 2, 2026</td></tr>
+        <tr><th scope="row">Last updated</th><td>Dec 3, 2026</td></tr>
       </table>
 
       <p><strong>Objective:</strong> Help MBA students spend their limited recruiting time only on roles they can actually start, and send a resume for each one that gets through applicant tracking systems without containing a single claim they can't back up. The test of success is simple: classmates use it instead of their current mix of reading postings closely, ChatGPT, and manual fact-checking.</p>
@@ -533,6 +549,7 @@
           <tr><td>What should "Try a sample posting" show?</td><td>A posting that shows off what TrueFit catches, for demos: the start date is buried near the end with two dates (an August 2027 class and a February 2027 off-cycle start, so someone available in June sees "Partly in window" with both quoted), "MBA required" for the Degree row, and 6 required and 4 nice-to-have items for a fuller gap list. The old sample's application deadline was Dec 1, 2026, so it would have looked expired. One real check (Dec 1, about 2&cent;) with a made-up resume: both dates found and judged, Degree "Meets," and gaps listed.</td><td>Dec 1, 2026</td></tr>
           <tr><td>How much may TrueFit spend through Demo Day?</td><td>Up to $12 in total on OpenRouter (raised from $10), using credit I'd already bought. About 60 testers running it once or twice should cost $1.50&ndash;$3.00, and the 200-a-day site cap keeps even a maxed-out day near $4. With $3.72 left that was too close.</td><td>Dec 2, 2026</td></tr>
           <tr><td>Should the per-visitor limits change for Demo Day?</td><td>Yes, loosened for Dec 8 only: 30 AI requests a minute per visitor with no separate daily limit (normally 10 a minute and 50 a day). Visitors are told apart by internet address, and classmates on the same classroom Wi-Fi may share one. The 200-a-day site cap stays, so spending is still capped, and the normal limits return on their own on Dec 9.</td><td>Dec 2, 2026</td></tr>
+          <tr><td>Where should the 2-minute video live?</td><td>On my Google Drive (anyone with the link can view), shown on this page, rather than on YouTube.</td><td>Dec 3, 2026</td></tr>
           <tr><td>Which AI model gives the best accuracy for the cost?</td><td>Open (compare models on the existing evals, 31 start-date and eligibility cases and 16 tailoring cases, in Build 4)</td><td>—</td></tr>
           <tr><td>How often does the fact check flag fair rewordings?</td><td>Open (measure in Build 4)</td><td>—</td></tr>
           <tr><td>Can I get access to a real Workday or iCIMS form to test pasting?</td><td>Open</td><td>—</td></tr>
@@ -602,7 +619,7 @@
               <figcaption class="meta">The rollback in Render (Dec 1, 2026): #87 back by Rollback, then #88 again. Render's "Duration" is its own deploy time; the live site switched in about 15 seconds.</figcaption>
             </figure>
           </li>
-          <li><strong>2-Minute Video & Final Polish:</strong> [Link/embed above] <em>Demo Day polish (Dec 2):</em> checking the app on a phone-sized screen showed that every error message appeared in one box at the top of the page, so on a phone (and on a laptop) a refused or failed run looked like nothing happened: the "limit for today" message sat about a screen above the button, and a failed download about four screens up. Messages now appear next to what was pressed or needs fixing: under the Check button, under the empty box, inside the bullet editor, and in red under the Download buttons. 10 new browser tests check this at phone and laptop sizes. Also on phones, jumping to the tailored resume no longer tucks its label under the top bar, and the results panel's Download buttons wait while a file is being made.</li>
+          <li><strong>2-Minute Video & Final Polish:</strong> <em>Video (Dec 3):</em> the 2-minute demo is at the top of the <a href="#demo-video">Product Showcase</a>, hosted on my Google Drive instead of YouTube. My coding agent recorded the screen on the live app (a scripted browser run with the sample posting and a made-up resume, kept out of PostHog), and I recorded the voiceover, which it matched to each scene. Its claims match the screen: two start dates (August in window, February off-cycle outside), the MBA met, every bullet traced to a resume line, and SQL as the one required gap. <em>Demo Day polish (Dec 2):</em> checking the app on a phone-sized screen showed that every error message appeared in one box at the top of the page, so on a phone (and on a laptop) a refused or failed run looked like nothing happened: the "limit for today" message sat about a screen above the button, and a failed download about four screens up. Messages now appear next to what was pressed or needs fixing: under the Check button, under the empty box, inside the bullet editor, and in red under the Download buttons. 10 new browser tests check this at phone and laptop sizes. Also on phones, jumping to the tailored resume no longer tucks its label under the top bar, and the results panel's Download buttons wait while a file is being made.</li>
           <li><strong>Cost & time this week:</strong> $17.04: $0.04 OpenRouter (credits used went from $6.24 to $6.28, including a $0.02 real check of the new sample posting on Dec 1; recording the video will add a few cents) + $17 Claude Pro (a second month) · 6 hours, including the video</li>
         </ul>
       </div>
