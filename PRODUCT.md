@@ -18,7 +18,7 @@ Secondary audience: the course teaching team and the end-of-course sponsor. They
 
 The user pastes one job posting and their master resume. TrueFit then:
 
-1. Checks eligibility: finds the start date and the posting's degree, sponsorship, and years-of-experience requirements, quotes the line each came from, and gives a verdict for the start date (against when the student can start) and the degree (against an MBA). Sponsorship and years of experience are shown for information.
+1. Checks eligibility: finds the start date and the posting's degree, sponsorship, and years-of-experience requirements, quotes the line each came from, and gives a verdict for the start date (against when the student can start) and the degree (against the degrees on the student's own resume). Sponsorship and years of experience are shown for information.
 2. Writes a tailored, ATS-safe resume in which every bullet traces back to the student's own material.
 3. Lists the gaps between the posting and the student's experience, grouped as Required and Preferred.
 4. Copies the kept bullets as plain text, or downloads them as a one-page Word or PDF file with the same layout (name and contact centered; company and location, then title and dates, left and right aligned).
@@ -42,7 +42,7 @@ Success means classmates use TrueFit instead of that mix, and say it is faster a
 - Students paste text: a posting copied from a job board (or a link to it, read from Greenhouse, Lever, Ashby, Workday, or a page's JobPosting data; LinkedIn, Indeed, and login-only boards are pasted), plus a master resume and optionally other writing about their own experience (notes, past cover letters, STAR stories, application essays). The resume and the other writing can also come from Word (.docx) files; PDFs are pasted. Only statements of what they did count; goals and plans never support a claim.
 - Availability is an "available starting" month (default June 2027, and any later start fits), ASAP, or Flexible.
 - The finished output is pasted into Workday or iCIMS application forms.
-- The product is built for the NYU Stern course "Building with AI" (Fall 2026). Weekly builds are due at noon New York time, there is a 2-minute demo, and a sponsor memo is due Dec 14, 2026. The app runs locally through Week 4 and launches to the cloud with Build 5 on Dec 7, 2026.
+- The product is built for the NYU Stern course "Building with AI" (Fall 2026). Weekly builds are due at noon New York time, there is a 2-minute demo, and a sponsor memo is due Dec 14, 2026. The app has been live since Nov 18, 2026 at https://es4077-truefit.onrender.com (Render's free plan); Build 5 is due Dec 7 and Demo Day is Dec 8, 2026.
 - The public Product Page doubles as the living PRD and weekly build log, served by GitHub Pages from `main` → `/docs`.
 
 ## Capabilities and Constraints
@@ -52,7 +52,7 @@ Success means classmates use TrueFit instead of that mix, and say it is faster a
 - Verdicts use fixed categories: In window, Likely in window (vague), Partly in window, Flexible / to discuss, Outside window, Likely too early.
 - TrueFit never guesses a date. When a posting gives no date, it assumes the role starts as soon as possible and says so: "Likely too early" for a student available later, with a prompt to ask the recruiter.
 - A graduation window counts as quoted evidence, with a note saying the verdict is based on it.
-- Postings aimed at undergraduates or bachelor's-only new-grad programs trigger a warning above the verdict.
+- Postings aimed at undergraduates or bachelor's-only new-grad programs show the Degree row as Unclear, with the quoted line (this replaced an earlier warning on Nov 13).
 
 **Eligibility**
 
@@ -63,7 +63,7 @@ Success means classmates use TrueFit instead of that mix, and say it is faster a
 
 **Tailored resume**
 
-- Each bullet shows its source lines and a Traced or Unverified badge.
+- Each bullet shows its text and a small tag for its source line (or "Unverified"); tapping it shows the line it came from and Remove / Edit.
 - Students can remove, restore, or edit bullets, and edits are re-checked.
 - The resume is copied in one action.
 
@@ -87,7 +87,7 @@ Success means classmates use TrueFit instead of that mix, and say it is faster a
 - Application tracking
 - Cover letters, LinkedIn rewrites, and interview prep
 - Designed templates or PDF styling
-- PDF or Word upload, fetching postings from a URL, non-English postings, and accounts or syncing across devices
+- PDF upload (Word files can be uploaded since Nov 18), reading postings from LinkedIn, Indeed, or pages behind a login, non-English postings, and accounts or syncing across devices
 
 **Stack**
 
@@ -96,7 +96,7 @@ Success means classmates use TrueFit instead of that mix, and say it is faster a
 
 **Open product questions**
 
-- Which model gives the best accuracy for the cost
+- Which model gives the best accuracy for the cost (not compared; staying on Claude Sonnet 5.5 through Demo Day, decided Dec 2, 2026)
 - How often the fact check flags fair rewordings
 - Whether access to a real Workday or iCIMS form is available for paste testing
 
@@ -109,15 +109,18 @@ Success means classmates use TrueFit instead of that mix, and say it is faster a
 
 ## Evidence on Hand
 
-- A 31-case start-date and eligibility eval against the real model (Nov 13, 2026): 31 of 31 start dates and 27 of 27 requirement rows correct, with no invented dates or requirements.
-- A 15-case tailoring eval (6 normal, 3 messy, 6 adversarial): 0 kept bullets with an untraceable claim; 1 fair bullet of 63 flagged for review.
-- 169 automated tests passing.
-- Measured costs: about $0.019 per user run ($0.0064 for the eligibility check, $0.013 for tailoring); $2.56 of OpenRouter credit used and $22.00 cumulative build spend as of Nov 13, 2026.
-- PostHog from the builder's own testing (Nov 10–12, 2026): 7 start-date checks, 7 tailored resumes, page views, clicks, and session replays. Dashboard screenshot at `docs/images/posthog-dashboard-build2.png`.
-- Screenshots: `docs/images/prototype-build1.png` (Build 1), `docs/images/app-build2.png` (Build 2 app), and `docs/images/app-build2-eligibility.png` (eligibility check).
+As of Dec 3, 2026:
+
+- **Live app:** https://es4077-truefit.onrender.com since Nov 18, 2026, with a `/health` address checked every 5 minutes by UptimeRobot (Dec 1) and a tested rollback in Render (Dec 1: old version live in about 15 seconds).
+- **Evals against the real model:** 31-case start-date and eligibility eval (Nov 13): 31 of 31 start dates and 27 of 27 requirement rows, no invented dates or requirements. 16-case tailoring eval (Nov 18): 0 truthfulness violations, 24 of 24 expected gaps found and grouped. Build 4 output-quality scorecard, 10 cases × 4 rules: 38/40 before fixes, 40/40 after (Nov 24), still 40/40 after the Nov 28 changes.
+- **Automated tests:** 362 passing (`uv run pytest`), plus 58 browser tests (`uv run pytest tests/browser`).
+- **Costs:** about $0.025 per full run (eligibility check and tailoring). $6.36 of OpenRouter credit used of a $12 lifetime account budget (Dec 3); the live site's own key has used $0.38. Cumulative build spend $46.50 (credits bought plus two months of Claude Pro); hosting, uptime checks, PostHog, and the Product Page are free.
+- **Usage (PostHog, live site, through Dec 2):** 60 page views from 15 visitors, 7 eligibility checks, 3 tailored resumes, 4 Word/PDF downloads. 4 people besides the builder used it: 3 end to end (two at class testing on Nov 24, one outside tester on Nov 28) and 1 eligibility check only.
+- **Outside feedback:** the Nov 24 tester said everything worked (and hit a refused Word upload, since fixed); the Nov 28 tester said the bullets were good and accurate to his experience and raised three problems, all fixed the same day.
+- **Screenshots and video:** `docs/images/app-build5-eligibility.png`, `app-build5-tailored.png`, `app-build5-phone.png`; the 2-minute demo video (Dec 3) is at the top of the Product Showcase, hosted on Google Drive.
 - The detailed spec is in `specs/001-start-date-truthful-resume/`.
 
-Not yet available: outside-user usage (pod testing starts Nov 17, 2026), testimonials, a live cloud URL, and a 2-minute video. Future work must not invent any of these. Placeholders on the Product Page stay as placeholders until there is real data.
+Not yet available: a human review of 10+ real postings, a paste test in a real Workday or iCIMS form, and testers saying it's faster (to ask at Demo Day). Future work must not invent any of these.
 
 ## Product Principles
 
