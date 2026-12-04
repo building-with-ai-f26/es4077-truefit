@@ -120,7 +120,7 @@ Every result TrueFit gives is laid out like an exhibit in a consulting deck, the
 
 The app (`app/static/`) is an Operate surface. A deck-navy top bar holds the wordmark and the two steps as tabs. Below it, the two steps (1 The posting, 2 About you) sit in a white column, both shown at once, with a "What you'll get" box beside them (above them on a phone) naming the three results until real ones replace it; explanations hide behind ? buttons (Dec 1: the empty first screen felt busy). The results are not a step: "Your results" (Exhibit 1 eligibility, then Exhibit 2 the tailored resume and gaps) appears below on the cool grey ground only once there's a result.
 
-The Product Page (`docs/index.html`) is a Read surface in the same system: the navy top bar (wordmark, section links, course line), the pitch as a 36px action title over a 2px navy rule on a Ground band, then one reading column (980px, prose at 70ch) with 36px section titles, 16px subsection titles over a 2px navy rule, hairline tables with caps headers, and the unit economics as a ledger of labelled rows rather than cards.
+The Product Page (`docs/index.html`) is a Read surface in the same system: the navy top bar (wordmark, section links, course line), the pitch as a 36px action title over a 2px navy rule on a Ground band, then one reading column (980px; prose fills it, lined up with the video and screenshots) with 36px section titles, 16px subsection titles over a 2px navy rule, hairline tables with caps headers, and the unit economics as a ledger of labelled rows rather than cards.
 
 **Key Characteristics:**
 - An action title per exhibit: one plain sentence that answers the question.
