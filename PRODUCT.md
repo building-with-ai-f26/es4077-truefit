@@ -96,9 +96,8 @@ Success means classmates use TrueFit instead of that mix, and say it is faster a
 
 **Open product questions**
 
-- Which model gives the best accuracy for the cost (not compared; staying on Claude Sonnet 5.5 through Demo Day, decided Dec 2, 2026)
 - How often the fact check flags fair rewordings
-- Whether access to a real Workday or iCIMS form is available for paste testing
+- How the Word download does in an iCIMS application (Workday tested once on Dec 4: contact, jobs and dates filled in; bullets not filled in, the form had no description box; one of two schools didn't match Workday's school list)
 
 ## Brand Commitments
 
@@ -120,7 +119,7 @@ As of Dec 3, 2026:
 - **Screenshots and video:** `docs/images/app-build5-eligibility.png`, `app-build5-tailored.png`, `app-build5-phone.png`; the 2-minute demo video (Dec 3) is at the top of the Product Showcase, hosted on Google Drive.
 - The detailed spec is in `specs/001-start-date-truthful-resume/`.
 
-Not yet available: a human review of 10+ real postings, a paste test in a real Workday or iCIMS form, and testers saying it's faster (to ask at Demo Day). Future work must not invent any of these.
+Not yet available: a human review of 10+ real postings, 10 Workday/iCIMS tests (1 Workday upload so far, Dec 4; no iCIMS), and testers saying it's faster (to ask at Demo Day). Future work must not invent any of these.
 
 ## Product Principles
 
