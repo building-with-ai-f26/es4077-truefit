@@ -385,6 +385,23 @@
         <li><strong>Education belongs under Experience once you've finished school.</strong> Education now comes first only while an Education line reads as current ("Expected," "Present," or a finish date that hasn't passed).</li>
       </ul>
       <p>The degree change touched a model prompt, so I re-ran all 10 cases afterward ($0.26): still 40/40. 24 of 30 bullets came out word for word the same; the rest reworded the same facts. One case 1 bullet didn't lead with its result this time, and case 8 newly listed "Strategy experience" as a gap; I scored both as passing.</p>
+      <h3 id="model-check">Cheaper model check (Dec 4)</h3>
+      <p>The PRD left one question open: which AI model gives the best accuracy for the cost. I re-ran the same 10 cases and four rules on Claude Haiku 5.5, about 10 times cheaper per run than Claude Sonnet 5.5, with the same prompts and checks. Only the model changed, for this test run; the live app stayed on Sonnet. My coding agent suggested the hand scores, comparing each Haiku resume with Sonnet's; I confirmed them.</p>
+      <table>
+        <thead><tr><th>Model</th><th>Score</th><th>Cost for 10 cases</th><th>Per case</th></tr></thead>
+        <tbody>
+          <tr><td>Claude Sonnet 5.5 (live)</td><td>40/40</td><td>$0.26</td><td>about 2.6&cent;</td></tr>
+          <tr><td>Claude Haiku 5.5 (test)</td><td>36/40</td><td>$0.025</td><td>about 0.25&cent;</td></tr>
+        </tbody>
+      </table>
+      <p>Haiku matched Sonnet on every start-date verdict, ignored the hidden instruction in case 9, and stopped on the news article in case 10. It lost four points:</p>
+      <ul>
+        <li><strong>Case 8, truthful:</strong> "Researched companies" became "Researched companies to inform investment analysis." The resume never says that, and Haiku's own fact check didn't flag it.</li>
+        <li><strong>Case 1, relevant:</strong> it led with the older consulting job instead of the product internship, and the customer-discovery bullet was flagged by its own check and left out, so the best match for "talk to customers" was missing.</li>
+        <li><strong>Case 1, honest about gaps:</strong> it listed "B2B SaaS experience" as missing for someone with 8 years at a software company selling to businesses.</li>
+        <li><strong>Case 5, relevant:</strong> the filler bullet "Managed reseller partnerships" came back, the same problem Sonnet's "before" run had.</li>
+      </ul>
+      <p><strong>Decision:</strong> stay on Sonnet. An invented detail that the fact check doesn't catch breaks TrueFit's main promise, and saving about 2&cent; a run isn't worth it at this scale. The outputs and scorecard are in the repo: <a href="https://github.com/building-with-ai-f26/es4077-truefit/tree/main/tests/eval/results/build4/haiku">tests/eval/results/build4/haiku</a>.</p>
     </section>
 
     <!-- LIVING PRD (Updated every week!) -->
@@ -437,7 +454,7 @@
         <div class="ledger-row">
           <div class="stat-label">Cumulative Build Spend</div>
           <div class="stat-value">$46.50</div>
-          <p class="meta">$12.50 OpenRouter credits bought ($6.36 used, $6.14 left; spending capped at $12) + $34 Claude Pro (annual plan, two months prorated: Builds 1&ndash;4 and Build 5). Hosting (Render), uptime checks (UptimeRobot), PostHog, and this page are free. As of Dec 3, 2026.</p>
+          <p class="meta">$12.50 OpenRouter credits bought ($6.41 used, $6.09 left; spending capped at $12) + $34 Claude Pro (annual plan, two months prorated: Builds 1&ndash;4 and Build 5). Hosting (Render), uptime checks (UptimeRobot), PostHog, and this page are free. As of Dec 4, 2026.</p>
         </div>
         <div class="ledger-row">
           <div class="stat-label">Est. Cost Per User Run</div>
@@ -513,7 +530,6 @@
       <table>
         <thead><tr><th>Question</th><th>Where it stands</th></tr></thead>
         <tbody>
-          <tr><td>Which AI model gives the best accuracy for the cost?</td><td>Not compared: Build 4 went to the output-quality scorecard instead. For Demo Day I chose to stay on Claude Sonnet 5.5 rather than test a cheaper model (Claude Haiku 5.5, about 20 times cheaper per run) on the evals. Still open after Demo Day.</td></tr>
           <tr><td>How often does the fact check flag fair rewordings?</td><td>Not measured as a rate: 1 fair-looking bullet of 63 was flagged on the 15-case tailoring eval (Nov 12), and none of the 5 bullets in the demo video's run (Dec 3). Build 4 measured output quality instead.</td></tr>
           <tr><td>Can I get access to a real Workday or iCIMS form to test pasting?</td><td>Not tested yet.</td></tr>
         </tbody>
@@ -571,6 +587,7 @@
           <tr><td>Which OpenRouter limit applies to the live site?</td><td>The $12 account budget. The live site uses a different key from my laptop, and its limit was $5, lower than the budget; I set both keys to $10, leaving about $5.64 for the live site.</td><td>Dec 3, 2026</td></tr>
           <tr><td>Should the app include a sample resume?</td><td>Yes: "Try a sample resume" fills in Jordan Lee, the made-up student from the demo video. The Week 5 checklist asks for made-up examples loaded in the app, and most Demo Day testers will be on phones without a resume to paste.</td><td>Dec 3, 2026</td></tr>
           <tr><td>Where should the 2-minute video live?</td><td>On my Google Drive (anyone with the link can view), shown on this page, rather than on YouTube.</td><td>Dec 3, 2026</td></tr>
+          <tr><td>Which AI model gives the best accuracy for the cost?</td><td>Claude Sonnet 5.5, the model TrueFit already uses. I ran the same 10-case Build 4 scorecard on Claude Haiku 5.5, about 10 times cheaper per run (2.5&cent; for all 10 cases vs. 26&cent;): it scored 36/40 vs. Sonnet's 40/40. Haiku added a purpose to a bullet that the resume never states, its own fact check missed it, and it led with the wrong job and brought back a filler bullet. Those errors break TrueFit's main promise, so staying on Sonnet is worth the cost. See <a href="#model-check">Cheaper model check</a>.</td><td>Dec 4, 2026</td></tr>
         </tbody>
       </table>
     </section>
@@ -648,7 +665,8 @@
             </figure>
           </li>
           <li><strong>2-Minute Video & Final Polish:</strong> <em>Video (Dec 3):</em> the 2-minute demo is at the top of the <a href="#demo-video">Product Showcase</a>, hosted on my Google Drive instead of YouTube. My coding agent recorded the screen on the live app (a scripted browser run with the sample posting and a made-up resume, kept out of PostHog), and I recorded the voiceover, which it matched to each scene. Its claims match the screen: two start dates (August in window, February off-cycle outside), the MBA met, every bullet traced to a resume line, and SQL as the one required gap. <em>Demo Day redesign (Dec 1):</em> the empty first screen had about 300 words before anything was pasted and felt busy. It's now two short steps shown together (1 The posting, 2 About you, with "When can you start?" moved into step 2), with each box's explanation behind a ? (hover on a laptop, tap on a phone) and a "What you'll get" box naming the three results until they arrive. I first tried one step at a time with a Next button; after using it live, pressing Next for only two steps was friction, so both steps now show at once. The results are one page with an "On this page" map (counts, where you are, and the downloads; a bar along the top on a phone), and each bullet shows just its text and a small source tag: tap it to see the line it came from and Remove or Edit it. New PostHog events record which ? is opened (and whether by hover or click), where the map jumps, and which bullets are opened, never any text. A new "Try a sample posting" shows off what TrueFit catches: a start date buried near the end with two dates, a required MBA, and a fuller gap list; one real check (about 2&cent;) found both dates and the gaps. A new browser test suite clicks through the page at phone and laptop sizes: 362 automated tests and 61 browser tests pass (Dec 4). <em>Final PRD (v5, Dec 2):</em> the Living PRD is marked final, with the Demo Day version under How It Works, a "Where it stands" column in Success Metrics, and new Build 5 screenshots in the Product Showcase. <em>Demo Day polish (Dec 2):</em> checking the app on a phone-sized screen showed that every error message appeared in one box at the top of the page, so on a phone (and on a laptop) a refused or failed run looked like nothing happened: the "limit for today" message sat about a screen above the button, and a failed download about four screens up. Messages now appear next to what was pressed or needs fixing: under the Check button, under the empty box, inside the bullet editor, and in red under the Download buttons. 10 new browser tests check this at phone and laptop sizes. Also on phones, jumping to the tailored resume no longer tucks its label under the top bar, and the results panel's Download buttons wait while a file is being made. <em>Sample resume (Dec 3):</em> "Try a sample resume" fills in Jordan Lee, the made-up student from the video, so a Demo Day tester can run the whole thing with the sample posting in two taps, without their own resume. It's recorded in PostHog as sample_resume_used, and it doesn't trigger the "Leave site?" warning on its own.</li>
-          <li><strong>Cost & time this week:</strong> $17.12: $0.12 OpenRouter (credits used went from $6.24 to $6.36, including a $0.02 real check of the new sample posting on Dec 1 and the video's two live runs on Dec 3) + $17 Claude Pro (a second month) · 8 hours, including the video and a final audit (Dec 4)</li>
+          <li><strong>Cheaper model check (Dec 4):</strong> to answer the last open question about cost and accuracy, I ran the Build 4 scorecard on Claude Haiku 5.5 (2.5&cent; for 10 cases, about a tenth of Sonnet). It scored 36/40 vs. Sonnet's 40/40, including one bullet with a detail the resume never states that its fact check missed, so TrueFit stays on Sonnet. Details in <a href="#model-check">Cheaper model check</a>. <em>Product Page polish (Dec 4):</em> text now fills the column, lined up with the video and screenshots; table headings sit over a thin grey line so they don't look like section dividers; and the Open Questions table is split into "Still open" and "Decided," since most rows had been answered.</li>
+          <li><strong>Cost & time this week:</strong> $17.17: $0.17 OpenRouter (credits used went from $6.24 to $6.41, including a $0.02 real check of the new sample posting on Dec 1, the video's two live runs on Dec 3, and the 2.5&cent; Haiku scorecard run on Dec 4) + $17 Claude Pro (a second month) · 8 hours, including the video and a final audit (Dec 4)</li>
         </ul>
       </div>
     </section>
