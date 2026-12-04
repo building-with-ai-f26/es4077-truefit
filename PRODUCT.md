@@ -97,7 +97,7 @@ Success means classmates use TrueFit instead of that mix, and say it is faster a
 **Open product questions**
 
 - How often the fact check flags fair rewordings
-- How the Word download does in an iCIMS application (Workday tested once on Dec 4: contact, jobs and dates filled in; bullets not filled in, the form had no description box; one of two schools didn't match Workday's school list)
+- How the Word download does in an iCIMS application (Workday tested once on Dec 4: contact, jobs and dates filled in; no description box for jobs, so bullets weren't collected; one of two schools didn't match Workday's school list)
 
 ## Brand Commitments
 
