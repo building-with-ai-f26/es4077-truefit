@@ -34,7 +34,7 @@
       --display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
       --body: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-      --measure: 70ch;
+      --measure: none; /* prose fills the 980px column, lined up with the video and screenshots */
     }
     * { box-sizing: border-box; }
     html { scroll-padding-top: 80px; }
@@ -109,7 +109,7 @@
       margin-bottom: 0;
       padding-bottom: 16px;
       border-bottom: 2px solid var(--navy);
-      text-wrap: balance;
+      text-wrap: pretty; /* fill each line to the rule's right edge; balance left them short */
     }
     .lede { color: var(--muted); margin-top: 16px; margin-bottom: 28px; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
@@ -188,7 +188,7 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--muted);
-      border-bottom: 2px solid var(--navy);
+      border-bottom: 1px solid var(--muted); /* thinner and grey, so it doesn't read as a 2px navy section rule */
     }
     tbody th, table:not(:has(thead)) th {
       font: 700 16px var(--display);
@@ -198,7 +198,7 @@
     table:not(:has(thead)) tr:first-child > * { border-top: 1px solid var(--rule); }
 
     /* Unit economics: a ledger of labelled rows, not cards */
-    .ledger { margin-bottom: 22px; border-top: 2px solid var(--navy); }
+    .ledger { margin-bottom: 22px; border-top: 1px solid var(--muted); } /* like table headers: not a second navy rule under the h3 */
     .ledger-row {
       display: grid;
       grid-template-columns: 200px 160px minmax(0, 1fr);
