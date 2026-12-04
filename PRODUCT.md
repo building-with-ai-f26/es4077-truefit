@@ -113,7 +113,7 @@ As of Dec 3, 2026:
 
 - **Live app:** https://es4077-truefit.onrender.com since Nov 18, 2026, with a `/health` address checked every 5 minutes by UptimeRobot (Dec 1) and a tested rollback in Render (Dec 1: old version live in about 15 seconds).
 - **Evals against the real model:** 31-case start-date and eligibility eval (Nov 13): 31 of 31 start dates and 27 of 27 requirement rows, no invented dates or requirements. 16-case tailoring eval (Nov 18): 0 truthfulness violations, 24 of 24 expected gaps found and grouped. Build 4 output-quality scorecard, 10 cases × 4 rules: 38/40 before fixes, 40/40 after (Nov 24), still 40/40 after the Nov 28 changes.
-- **Automated tests:** 362 passing (`uv run pytest`), plus 58 browser tests (`uv run pytest tests/browser`).
+- **Automated tests:** 362 passing (`uv run pytest`), plus 61 browser tests (`uv run pytest tests/browser`).
 - **Costs:** about $0.025 per full run (eligibility check and tailoring). $6.36 of OpenRouter credit used of a $12 lifetime account budget (Dec 3); the live site's own key has used $0.38. Cumulative build spend $46.50 (credits bought plus two months of Claude Pro); hosting, uptime checks, PostHog, and the Product Page are free.
 - **Usage (PostHog, live site, through Dec 2):** 60 page views from 15 visitors, 7 eligibility checks, 3 tailored resumes, 4 Word/PDF downloads. 4 people besides the builder used it: 3 end to end (two at class testing on Nov 24, one outside tester on Nov 28) and 1 eligibility check only.
 - **Outside feedback:** the Nov 24 tester said everything worked (and hit a refused Word upload, since fixed); the Nov 28 tester said the bullets were good and accurate to his experience and raised three problems, all fixed the same day.
