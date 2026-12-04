@@ -46,11 +46,11 @@ The Product Page mixes two kinds of text, and they're treated differently.
 For a rename, change prose where it uses the old word as the *name* of the thing ("work authorization and years of experience are shown for information" names the rows, so it became "sponsorship and ..."). Leave prose where the words describe *what is checked* and are still true: "the posting's years-of-experience requirement" stays accurate after the row is relabeled "Experience", and shortening it would lose meaning. When unsure, ask.
 
 **Leave alone** text that records what happened on a date:
-- rows in the Open Questions / decisions table that carry a past date
+- rows in the Decided table (under "Open Questions & Decisions") that carry a past date
 - earlier weekly build log entries
 - captions and alt text for dated screenshots (they describe the image as it was taken; if the screenshot shows the old wording, say so and suggest retaking it)
 
-**Add a decision row** when the change reflects a product decision (most feedback-driven changes do). Put it in the decisions table after the related row, dated today, in the same voice as the others: a question, then the answer, naming where it came from. Give the reason only if the user gave one; don't invent one, because the decisions log is graded evidence of how the student decided. Example:
+**Add a decision row** when the change reflects a product decision (most feedback-driven changes do). Put it in the Decided table after the related row (a question that is still open goes in the "Still open" table, without a date, and moves to Decided once answered), dated today, in the same voice as the others: a question, then the answer, naming where it came from. Give the reason only if the user gave one; don't invent one, because the decisions log is graded evidence of how the student decided. Example:
 
 ```html
 <tr><td>Should the row be called "Work authorization" or "Sponsorship"?</td><td>"Sponsorship," after group feedback. When a posting asks for authorization but doesn't say whether it sponsors visas, the row now says "Ask recruiter" instead of "Authorization required."</td><td>Nov 17, 2026</td></tr>

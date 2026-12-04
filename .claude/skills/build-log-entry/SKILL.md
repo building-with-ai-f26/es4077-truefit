@@ -30,7 +30,7 @@ Collect evidence for the week before writing anything:
 - `git log --no-merges --since='<start> 12:00' --until='<end + 1 day> 00:00' --format='%ad %s' --date=short`. Include the times: with a bare date, git uses the current time of day and silently drops part of the first day.
 - `gh pr list --state merged --search "merged:<start>..<end>" --json number,title,body` for what each change was and why. PR descriptions often hold the test counts and eval results to quote.
 - `uv run pytest -q` if you need the current test count (free, no model calls). Never run the model evals for this.
-- dated rows in the decisions table (Open Questions) that fall in the week
+- dated rows in the Decided table (under "Open Questions & Decisions") that fall in the week
 - the PRD sections and "Unit Economics" ledger, for numbers that changed (test counts, eval scores, cost per run)
 - earlier log entries, for the voice and for what was promised last week (e.g. "Resume tailoring is next")
 
