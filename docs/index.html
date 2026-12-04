@@ -143,6 +143,14 @@
       padding-top: 12px;
       border-top: 2px solid var(--navy);
     }
+    h4 { /* a label inside a subsection (e.g. "Still open" / "Decided"), no rule */
+      font: 700 13px var(--display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+      margin: 24px 0 4px;
+    }
+    h3 + h4 { margin-top: 8px; }
     p, ul { margin-top: 0; margin-bottom: 16px; }
     ul { padding-left: 22px; }
     li { margin-bottom: 8px; }
@@ -500,7 +508,17 @@
         <li><strong>Output:</strong> One page; plain copy-ready text and plain Word and PDF files (built in Build 3) are enough for Workday and iCIMS.</li>
       </ul>
 
-      <h3>8. Open Questions</h3>
+      <h3>8. Open Questions &amp; Decisions</h3>
+      <h4>Still open</h4>
+      <table>
+        <thead><tr><th>Question</th><th>Where it stands</th></tr></thead>
+        <tbody>
+          <tr><td>Which AI model gives the best accuracy for the cost?</td><td>Not compared: Build 4 went to the output-quality scorecard instead. For Demo Day I chose to stay on Claude Sonnet 5.5 rather than test a cheaper model (Claude Haiku 5.5, about 20 times cheaper per run) on the evals. Still open after Demo Day.</td></tr>
+          <tr><td>How often does the fact check flag fair rewordings?</td><td>Not measured as a rate: 1 fair-looking bullet of 63 was flagged on the 15-case tailoring eval (Nov 12), and none of the 5 bullets in the demo video's run (Dec 3). Build 4 measured output quality instead.</td></tr>
+          <tr><td>Can I get access to a real Workday or iCIMS form to test pasting?</td><td>Not tested yet.</td></tr>
+        </tbody>
+      </table>
+      <h4>Decided</h4>
       <table>
         <thead><tr><th>Question</th><th>Answer</th><th>Date answered</th></tr></thead>
         <tbody>
@@ -553,9 +571,6 @@
           <tr><td>Which OpenRouter limit applies to the live site?</td><td>The $12 account budget. The live site uses a different key from my laptop, and its limit was $5, lower than the budget; I set both keys to $10, leaving about $5.64 for the live site.</td><td>Dec 3, 2026</td></tr>
           <tr><td>Should the app include a sample resume?</td><td>Yes: "Try a sample resume" fills in Jordan Lee, the made-up student from the demo video. The Week 5 checklist asks for made-up examples loaded in the app, and most Demo Day testers will be on phones without a resume to paste.</td><td>Dec 3, 2026</td></tr>
           <tr><td>Where should the 2-minute video live?</td><td>On my Google Drive (anyone with the link can view), shown on this page, rather than on YouTube.</td><td>Dec 3, 2026</td></tr>
-          <tr><td>Which AI model gives the best accuracy for the cost?</td><td>Not compared: Build 4 went to the output-quality scorecard instead. For Demo Day I chose to stay on Claude Sonnet 5.5 rather than test a cheaper model (Claude Haiku 5.5, about 20 times cheaper per run) on the evals. Still open after Demo Day.</td><td>Dec 2, 2026</td></tr>
-          <tr><td>How often does the fact check flag fair rewordings?</td><td>Open. Not measured as a rate: 1 fair-looking bullet of 63 was flagged on the 15-case tailoring eval (Nov 12), and none of the 5 bullets in the demo video's run (Dec 3). Build 4 measured output quality instead.</td><td>—</td></tr>
-          <tr><td>Can I get access to a real Workday or iCIMS form to test pasting?</td><td>Open</td><td>—</td></tr>
         </tbody>
       </table>
     </section>
