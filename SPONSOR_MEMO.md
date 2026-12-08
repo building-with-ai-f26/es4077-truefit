@@ -13,7 +13,7 @@ TrueFit works (40/40 on my scorecard) and costs almost nothing to keep running (
 
 ## 2. Real Usage & Evidence
 
-- **Users & sessions (PostHog):** Through Dec 2: 15 visitors, 60 page views, 7 eligibility checks, 3 tailored resumes, 4 downloads. Four people besides me used it; three ran it end to end and one only checked eligibility. **Demo Day (Dec 8):** 2 new visitors, both on phones; one stayed about 2 minutes, the other left after one view. Neither started a check.
+- **Users & sessions (PostHog, live site, Nov 18 – Dec 8):** 19 visitors, 72 page views, 8 eligibility checks, 4 tailored resumes, 5 downloads (including my own tests). Four people besides me used it; three ran it end to end and one only checked eligibility. Since Dec 2, 4 new visitors opened it (2 on Dec 6–7, 2 on Demo Day) and none started a check. **Demo Day (Dec 8):** both new visitors were on phones; one stayed about 2 minutes, the other left after one view.
 - **What worked in their hands:** Three of four outside users went from posting to tailored resume without help. Compared with the other resume apps at Demo Day, TrueFit was the only one that (1) checks eligibility (start date, years of experience, degree) and (2) lets you review and edit the resume in the app, seeing where each bullet came from.
 - **Where they got stuck:** A Word resume was refused as too large, and the degree check assumed an MBA. Both fixed. On Demo Day, TrueFit was shown as a slide only, last of several resume apps near the end of 50+ presentations; my read is it blended in. A QR code was not enough to get people to try it, and on a phone most people have no posting or resume at hand.
 
