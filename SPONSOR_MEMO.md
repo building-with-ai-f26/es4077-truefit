@@ -7,8 +7,8 @@ TrueFit works (40/40 on my scorecard) and costs almost nothing to run ($0 hostin
 
 ## 2. Usage (PostHog, live site, Nov 18 – Dec 8)
 - **Funnel:** 19 visitors → 8 eligibility checks → 4 tailored resumes → 5 downloads (incl. my tests). Four outside users: three ran it end to end without help, one only checked eligibility.
-- **Replays (text masked):** one outside user's replay shows a full run, from posting through the gap list. At Demo Day, TrueFit was the only resume app that checks eligibility and shows where each bullet came from. On Demo Day both new visitors were on phones; one stayed ~2 minutes, the other left after one view. Since Dec 2, 4 new visitors opened it and none started a check.
-- **Read:** a QR code isn't enough. On a phone most people have no posting or resume at hand.
+- **Replays (text masked):** one outside user's replay shows a full run, from posting through the gap list. At Demo Day, TrueFit was the only resume app that checks eligibility and shows where each bullet came from. Demo Day replays show visitors scanning the QR code on phones (one stayed ~2 minutes, one left after one view), but with presentations still going they had no time to try it and didn't come back. Since Dec 2, 4 new visitors opened it and none started a check.
+- **Read:** the low Demo Day numbers say more about timing than about interest. A QR code mid-event isn't enough, and on a phone most people have no posting or resume at hand.
 
 ## 3. Costs (as of Dec 8)
 
