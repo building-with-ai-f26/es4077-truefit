@@ -36,11 +36,11 @@ A heavy recruiting season (20 applications) costs about 50¢ per student in AI c
 
 ## 4. What Broke (and How You Recovered)
 
-- **Ran out of money on launch day.** The first $5 of credit ran out and a live check failed. I added per-visitor and site-wide request limits and a hard spending cap, with auto top-up off.
-- **The visitor limit didn't work at first.** A live test let 25 of 30 calls through because the app read the wrong address header. After the fix, calls 11–30 are refused.
-- **Model output.** One reply was unreadable on all three tries, and two resumes didn't read as tailored. Fixed: 38/40 → 40/40 on the same cases. A vague start date still varies between runs.
-- **Messy real input.** PDF pastes lost line breaks, a Word file was wrongly refused as too big, and "-15%" lost its minus sign. All fixed with tests.
-- **Tests caught vs. missed.** 362 automated tests and the scorecard caught logic and output bugs; real people found the messy-input problems my clean test resumes missed.
+- **The AI credit ran out on launch day.** My first $5 of AI credit was used up during testing, so a real user's check failed. **Fix:** I set a hard $12 spending cap and limited how many times one person, and the whole site, can use the AI each day, so costs can't run away.
+- **The per-person limit didn't work at first.** I tested it by sending 30 requests in a row: 25 got through when only 10 should have. The app was counting everyone as the same person. **Fix:** it now tells visitors apart correctly; a re-test blocked requests 11–30.
+- **The AI sometimes gave bad answers.** On my 10-case test, one answer couldn't be read at all, and two resumes were truthful but not really tailored to the job. **Fix:** I tightened the AI's instructions and the score went from 38 to 40 out of 40. Still open: when a posting is vague about the start date, the answer can change from one run to the next.
+- **Real resumes were messier than my test ones.** A resume copied from a PDF lost its line breaks, a normal Word file was refused as "too big," and "-15%" turned into "15%." **Fix:** each one is fixed, with a test so it can't come back.
+- **What testing caught vs. missed.** My automated tests caught logic and AI-output problems. They missed the messy-resume problems because my test resumes were too clean; real users found those.
 
 ---
 
