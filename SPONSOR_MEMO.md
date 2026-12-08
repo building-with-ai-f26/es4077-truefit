@@ -36,7 +36,7 @@ A heavy recruiting season (20 applications) costs about 50¢ per student in AI c
 
 ## 4. What Broke (and How You Recovered)
 
-- **The AI credit ran out on launch day.** My first $5 of AI credit ran out, so a check on the live site failed. **Fix:** I set a hard $12 spending cap and limited how many times one person, and the whole site, can use the AI each day, so costs can't run away.
+- **The AI credit ran out on launch day.** During my own phone test of the live site, a check failed: I had bought only $5 of AI credit and had mistaken my $10 spending *limit* for money in the account. **Fix:** I bought more credit. Separately, daily usage limits and (later) a hard $12 cap keep costs from running away.
 - **The per-person limit didn't work at first.** I tested it by sending 30 requests in a row: 25 got through when only 10 should have. The app was looking at the hosting company's servers instead of the visitor, so one person looked like several. **Fix:** it now identifies each visitor correctly; a re-test blocked requests 11–30.
 - **The AI sometimes gave bad answers.** On my 10-case test, one answer couldn't be read at all, and two resumes were truthful but not really tailored to the job. **Fix:** I tightened the AI's instructions and the score went from 38 to 40 out of 40. Still open: when a posting is vague about the start date, the answer can change from one run to the next.
 - **Real resumes were messier than my test ones.** A resume copied from a PDF lost its line breaks, a normal Word file was refused as "too big," and "-15%" turned into "15%." **Fix:** each one is fixed, with a test so it can't come back.
