@@ -416,7 +416,7 @@
         <tr><th scope="row">Testers</th><td>Second-year Stern MBA classmates in my section, pod, and recruiting clubs</td></tr>
         <tr><th scope="row">Detailed spec</th><td><a href="https://github.com/building-with-ai-f26/es4077-truefit/tree/main/specs/001-start-date-truthful-resume">specs/001-start-date-truthful-resume</a> (requirements, plan, and tasks)</td></tr>
         <tr><th scope="row">Security audit</th><td><a href="https://github.com/building-with-ai-f26/es4077-truefit/blob/main/SECURITY.md">SECURITY.md</a> (what TrueFit holds, what I checked, and what's left)</td></tr>
-        <tr><th scope="row">Sponsor memo</th><td><a href="https://github.com/building-with-ai-f26/es4077-truefit/blob/main/SPONSOR_MEMO.md">SPONSOR_MEMO.md</a> (Maintain: invest, maintain, or sunset, with usage, costs, and what broke)</td></tr>
+        <tr><th scope="row">Sponsor memo</th><td><a href="https://github.com/building-with-ai-f26/es4077-truefit/blob/main/SPONSOR_MEMO.md">SPONSOR_MEMO.md</a> (Continue: what I need, fixed and variable costs, usage, and what broke)</td></tr>
         <tr><th scope="row">Last updated</th><td>Dec 3, 2026</td></tr>
       </table>
 
@@ -469,8 +469,8 @@
         </div>
         <div class="ledger-row">
           <div class="stat-label">Sponsor Memo</div>
-          <div class="stat-value">Maintain</div>
-          <p class="meta">Keep TrueFit running at almost no cost while testing it with 10 MBA students who are actively applying, to learn which part they value before investing more. Based on actual usage through Demo Day, full costs (including my hours), and what broke. Read the <a href="https://github.com/building-with-ai-f26/es4077-truefit/blob/main/SPONSOR_MEMO.md">Sponsor Memo</a> (Dec 8, 2026).</p>
+          <div class="stat-value">Continue</div>
+          <p class="meta">Continue for 30 days: test TrueFit with 10 MBA students who are actively applying and have a recruiter review its tailored resumes, then decide whether it's worth more. Needs no more AI and no stakeholder meeting; costs $17 a month (Claude Pro) plus about 2.5&cent; a run. Read the <a href="https://github.com/building-with-ai-f26/es4077-truefit/blob/main/SPONSOR_MEMO.md">Sponsor Memo</a> (Dec 10, 2026).</p>
         </div>
       </div>
       <figure>
@@ -590,6 +590,7 @@
           <tr><td>Where should the 2-minute video live?</td><td>On my Google Drive (anyone with the link can view), shown on this page, rather than on YouTube.</td><td>Dec 3, 2026</td></tr>
           <tr><td>Which AI model gives the best accuracy for the cost?</td><td>Claude Sonnet 5.5, the model TrueFit already uses. I ran the same 10-case Build 4 scorecard on Claude Haiku 5.5, about 10 times cheaper per run (2.5&cent; for all 10 cases vs. 26&cent;): it scored 36/40 vs. Sonnet's 40/40. Haiku added a purpose to a bullet that the resume never states, its own fact check missed it, and it led with the wrong job and brought back a filler bullet. Those errors break TrueFit's main promise, so staying on Sonnet is worth the cost. See <a href="#model-check">Cheaper model check</a>.</td><td>Dec 4, 2026</td></tr>
           <tr><td>Does TrueFit's Word download fill in a real Workday application?</td><td>Mostly. I uploaded it to a real Workday application and stopped before submitting. Name, address, email and phone, plus both job titles, companies and dates, filled in correctly. This application had no description box for jobs, so bullets weren't part of it. Education was half right: my undergraduate school, degree and major filled in, but "NEW YORK UNIVERSITY, Leonard N. Stern School of Business" didn't match Workday's school list, so that school and its degree were left blank. TrueFit copies school names exactly as the student writes them, so a student picks the school from Workday's list. One form, so the "9 of 10" target isn't measured yet; iCIMS is still open.</td><td>Dec 4, 2026</td></tr>
+          <tr><td>Should TrueFit continue, pause, or be killed?</td><td>Continue for 30 days, testing with 10 MBA students who are actively applying and asking a recruiter or hiring manager to review the tailored resumes. Kill it if fewer than half of the 10 finish a run. (The Sponsor Memo assignment was revised from invest, maintain, or sunset; my Dec 8 call was Maintain.)</td><td>Dec 10, 2026</td></tr>
         </tbody>
       </table>
     </section>
