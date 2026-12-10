@@ -7,7 +7,7 @@ TrueFit works (40/40 on my scorecard) and costs almost nothing to run. What's un
 
 ## 2. What I Realistically Need
 - **Not more AI.** Sonnet already scores 40/40 on my scorecard. What's missing is evidence from real users, not a smarter model.
-- **10 actively applying MBA students** using their own postings and resumes. I can recruit them myself; no stakeholder meeting needed.
+- **10 actively applying MBA students** using their own postings and resumes. I'll recruit them through Stern's Tech Club (STA), where I'm VP of Corporate Relations and know plenty of people willing to try it, so no stakeholder meeting is needed.
 - **A recruiter or hiring manager** who screens MBA resumes, for an hour: would TrueFit's tailored resumes pass their screen? My scorecard checks that bullets are truthful and match the posting, not that they persuade a recruiter.
 - **A small build:** a notice that pasted text goes to an AI provider, before more people use it.
 
@@ -35,4 +35,4 @@ A full recruiting season costs a student about 50¢. The trade-off of free hosti
 
 ## 6. Risks & 30-Day Plan
 - **Risks:** pasted text goes to OpenRouter without a notice yet, and there's no Content-Security-Policy ([SECURITY.md](SECURITY.md)); one builder; cost bounded by the $12 cap and 200 AI requests a day.
-- **Plan:** (1) add the privacy notice; (2) run the 10-student test and the recruiter review; (3) track whether students come back for the eligibility check, the tailored resume, or both, and lead with the winner; (4) **kill it if fewer than half of the 10 finish a run.**
+- **Plan:** (1) add the privacy notice; (2) run the 10-student test with STA members and the recruiter review; (3) track whether students come back for the eligibility check, the tailored resume, or both, and lead with the winner; (4) **kill it if fewer than half of the 10 finish a run.**
